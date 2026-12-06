@@ -60,3 +60,8 @@ test('evaluation catches missed contrasting evidence rather than rewarding a one
  assert.equal(scoreOutput(out,c).contrastRecall,0);assert.equal(scoreOutput(out,c).pass,false);
  out.complaints[0].counterEvidenceIds=['R3'];assert.equal(scoreOutput(out,c).pass,true);
 });
+
+test('partial evidence retains original counts so the UI can suppress stale narrative',()=>{
+ const s=view('sparse');
+ assert.equal(s.complaints[0].originalCount,3);assert.equal(s.complaints[0].count,1);
+});
