@@ -72,14 +72,14 @@ const I={
   
   
   dlWord:'Word herunterladen',dlPdf:'Als PDF speichern',
-  otherLang:'Diese Vorlage wurde auf Englisch erstellt. Klicke erneut auf „Vorlage erstellen“ für eine deutsche Version.',
+  otherLang:'Diese Vorlage wurde auf Englisch erstellt. Erstelle bei aktivierter Live-KI eine neue Vorlage für eine deutsche Version.',
   d:{firm:'[Ihr Firmenname]',addr:'[Straße, PLZ Ort] · [Telefon] · [E-Mail] · Steuernr. [___]',cust:'[Kundenname]<br>[Straße, PLZ Ort]',date:'Datum',no:'Angebot Nr.',quote:'Angebot',greet:'Sehr geehrte/r [Kundenname],',pos:'Pos.',svc:'Leistung',qty:'Menge',unit:'Einheit',ep:'EP',gp:'GP',net:'Summe netto',vat:'zzgl. 19 % USt',total:'Gesamt',notes:'Hinweise',regards:'Mit freundlichen Grüßen',locale:'de-DE',file:'Angebotsvorlage'}},
  en:{title:'Quote template for your trade – ready-made line items as Word & PDF',pickTrade:'Choose your trade',err:'Something went wrong. Please try again.',yourTpl:'Your template',change:'Change details',forgot:'Often forgotten in your trade',
   
   
   
   dlWord:'Download Word',dlPdf:'Save as PDF',
-  otherLang:'This template was generated in German. Click “Create template” again for an English version.',
+  otherLang:'This template was generated in German. Generate a new template with live AI enabled for an English version.',
   d:{firm:'[Your company name]',addr:'[Street, postcode city] · [Phone] · [Email] · Tax no. [___]',cust:'[Customer name]<br>[Street, postcode city]',date:'Date',no:'Quote no.',quote:'Quote',greet:'Dear [Customer name],',pos:'No.',svc:'Service',qty:'Qty',unit:'Unit',ep:'Unit price',gp:'Total',net:'Net total',vat:'plus 19% VAT',total:'Total',notes:'Notes',regards:'Kind regards',locale:'en-GB',file:'Quote-template'}}
 };
 const S={
@@ -199,7 +199,7 @@ const S={
 let LANG='en';
 try{ LANG=new URLSearchParams(location.search).get('lang')||localStorage.getItem('vorlage_lang')||'en'; }catch(e){}
 if(!['de','en'].includes(LANG)) LANG='de';
-const $=id=>document.getElementById(id); let DATA=null, DATA_LANG='en';
+const $=id=>document.getElementById(id); let DATA=null, DATA_LANG='en', exampleFactory=null;
 const L=()=>I[LANG];
 function setLang(l){
   LANG=l; try{localStorage.setItem('vorlage_lang',l)}catch(e){}
@@ -210,6 +210,7 @@ function setLang(l){
   const sel=$('trade'), cur=sel.value;
   sel.innerHTML=`<option value="">${I[l].pickTrade}</option>`+TRADES.map(([de,en])=>`<option value="${de}">${l==='en'?en:de}</option>`).join(''); sel.value=cur;
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));
+  if(DATA?.demo&&exampleFactory){DATA=exampleFactory(l);DATA_LANG=l;$('job').value=l==='en'?'Interior wall painting':'Innenanstrich';}
   if(DATA) render(true);
 }
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.lang!==LANG){ setLang(b.dataset.lang); track(T,'lang',b.dataset.lang); } }));
@@ -261,7 +262,7 @@ function wordHTML(){ return `<html xmlns:o="urn:schemas-microsoft-com:office:off
 function dlWord(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿',wordHTML()],{type:'application/msword'})); a.download=fileBase()+'.doc'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); track(T,'download_word'); }
 function dlPdf(){ const w=window.open('','_blank'); if(!w){alert(LANG==='en'?'Allow pop-ups to open the print preview.':'Bitte Pop-ups für die Druckvorschau erlauben.');return;} w.document.write(`<html><head><meta charset="utf-8"><title>${fileBase()}</title><style>${DOCSTYLE}</style></head><body>${docHTML()}<script>setTimeout(()=>print(),300)<\/script></body></html>`); w.document.close(); track(T,'download_pdf'); }
 document.getElementById('show-example').addEventListener('click',async()=>{
- const {makeExample}=await import('./example.js');
+ const {makeExample}=await import('./example.js');exampleFactory=makeExample;
  $('trade').value='Maler und Lackierer';$('job').value=LANG==='en'?'Interior wall painting':'Innenanstrich';$('smallBiz').value='';$('customer').value='privat';
  DATA=makeExample(LANG);DATA_LANG=LANG;render();track(T,'example');
 });

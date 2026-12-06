@@ -10,7 +10,7 @@ let current=null,busy=false;
 for(const option of $('trade').options)if(option.textContent.trim()!=='Gewerk auswählen')option.value=option.textContent;
 $('language-selector').value=language;
 localize();
-$('language-selector').addEventListener('change',e=>{setLanguage(e.target.value);updateCaption();});
+$('language-selector').addEventListener('change',e=>{setLanguage(e.target.value);if(current?.meta.demo)render(structuredClone(language==='en'?exampleEn:example));updateCaption();});
 track('view');
 async function configure(){
  try{const r=await fetch('/api/radar');if(!r.ok)throw new Error();const c=await r.json();

@@ -11,6 +11,8 @@ The public portfolio version uses **clearly labelled fictional examples**, requi
 
 ## Try it
 
+**[Open the live demo](https://trade-signals-seven.vercel.app/)** · [Customer Radar](https://trade-signals-seven.vercel.app/radar/) · [Quote Builder](https://trade-signals-seven.vercel.app/vorlage/)
+
 The project hub links to both tools. On each tool, select **Open example** to explore the full result without signing up. Customer Radar's evidence links open the source texts. Quote Builder's example can be exported; prices and quantities are deliberately left blank.
 
 ## Run locally

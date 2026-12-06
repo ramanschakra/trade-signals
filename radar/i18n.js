@@ -2,6 +2,7 @@
 export let language='en';
 try{language=localStorage.getItem('radar-language')==='de'?'de':'en';}catch{}
 const pairs=[
+["KundenRadar · Portfolio-Projekt von Raman Chakraborty","Customer Radar · Portfolio project by Raman Chakraborty"],
  [
   "Trade Signals · KundenRadar",
   "Trade Signals · Customer Radar"
