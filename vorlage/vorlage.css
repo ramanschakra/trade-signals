@@ -34,3 +34,5 @@
 .lang button{background:transparent;color:#c5c2c4;border:0;padding:7px 11px;min-height:34px;font:500 13px var(--heading);letter-spacing:.04em}
 .lang button[aria-pressed="true"]{background:var(--mint);color:var(--ink)}
 @media(max-width:900px){.nav-right .prototype{display:none}}
+
+.scope-editor{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0 18px;font-size:13px}.scope-editor summary{cursor:pointer;font-weight:600}.scope-editor .field{margin:14px 0 0}.scope-editor textarea{min-height:90px;font-size:13px}

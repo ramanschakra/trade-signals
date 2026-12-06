@@ -1,5 +1,5 @@
 // Optional event counters in Vercel logs. Never log form data, review text, IPs or identifiers.
-const EVENTS=new Set(['view','start','result','error','example','download','cta_click','source_open']);
+const EVENTS=new Set(['view','start','result','error','example','download','cta_click','source_open','sample_inspected','evidence_opened','action_selected','plan_downloaded','usefulness_yes','usefulness_no']);
 export default function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  if(req.method!=='POST')return res.status(405).end();

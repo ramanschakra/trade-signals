@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#152b2a">
 
 
-<link rel="stylesheet" href="/radar/radar.css?v=portfolio-1"><script src="/radar/radar.js?v=portfolio-1" type="module"></script>
+<link rel="stylesheet" href="/radar/radar.css?v=decision-2"><script src="/radar/radar.js?v=decision-2" type="module"></script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"></head>
 <body>
 <a class="skip" href="#radar-form">Zur Analyse</a>
@@ -20,7 +20,7 @@
 <div class="hero-story">
 <div class="eyebrow hero-kicker"><span class="dot"></span> Trade Signals · KundenRadar</div>
 <h1>Was Kunden wollen.<br><em>Auf deinem Radar.</em></h1>
-<p class="intro">Dein Handwerk sitzt. Aber weißt du, worauf Kunden wirklich achten? Entdecke es in den Bewertungen anderer Betriebe in deiner Region.</p>
+<p class="intro">Wähle als Betriebsinhaber den nächsten kleinen Verbesserungsschritt. Prüfe zuerst, welche Bewertungen ihn stützen und wo die Stichprobe an ihre Grenzen kommt.</p>
 <div class="radar-scene" role="img" aria-label="Schematische Radarillustration: Kundenstimmen werden zu Themen wie Rückmeldung, Absprachen und sauberer Arbeit. Keine lokalen Ergebnisse.">
 <div class="radar-map" aria-hidden="true"><svg viewBox="0 0 560 300" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="currentColor"><path d="M-20 80L130 80 195 145 360 145 430 75 580 75M100 -20V80L30 150V320M250 -20V55L195 110V320M380 -20V110L450 180V320M-20 245H150L210 185H370L490 300M485 -20V40L560 115"/><path d="M20 15h55v35H20zM120 10h80v30h-80zM275 20h65v60h-65zM450 100h60v45h-60zM50 175h55v40H50zM275 215h65v60h-65z"/></g></svg></div>
 <div class="radar-disc" aria-hidden="true"><i class="radar-ring ring-one"></i><i class="radar-ring ring-two"></i><i class="radar-ring ring-three"></i><div class="radar-sweep"></div><span class="radar-center"><svg viewBox="0 0 32 32" fill="none"><path d="M5 14L16 5l11 9v13H5V14Z" stroke="currentColor" stroke-width="1.7"/><path d="M12 27v-9h8v9M12 12h8" stroke="currentColor" stroke-width="1.7"/></svg></span><i class="radar-blip blip-one"></i><i class="radar-blip blip-two"></i><i class="radar-blip blip-three"></i></div>
@@ -33,8 +33,12 @@
 <div class="checks"><span>Bis zu 12 Betriebe</span><span>Bis zu 60 Bewertungen</span><span>Mit nachvollziehbaren Belegen</span></div>
 </div>
 <div class="form-card">
-<div class="form-kicker"><span class="mini-radar" aria-hidden="true"></span> DEIN LOKALER KUNDEN-CHECK</div><h2 class="form-heading">Was zählt in deiner Region?</h2><p class="form-sub">Zwei Angaben. Ein neuer Blick auf deinen Betrieb.</p>
+<div class="form-kicker"><span class="mini-radar" aria-hidden="true"></span> DEIN LOKALER KUNDEN-CHECK</div><h2 class="form-heading">Was zählt in deiner Region?</h2><p class="form-sub">Prüfe Belege. Wähle eine Maßnahme. Halte fest, was du daraus lernst.</p>
 <form id="radar-form">
+<div class="field"><label for="scenario">Erfundenes Übungsszenario</label><select id="scenario"><option value="mixed">Gemischte Stichprobe</option><option value="sparse">Zu wenige Belege</option><option value="concentrated">Ein Betrieb dominiert</option><option value="conflicting">Gegenteilige Erfahrungen</option><option value="old">Alte Bewertungen</option><option value="positive">Nur positives Feedback</option><option value="duplicates">Doppelte Texte</option><option value="unknown">Fehlende Quellenangaben</option></select></div>
+<button class="btn full" id="show-example" type="button">Beispielbericht öffnen ↗</button>
+<p class="fine">Keine Anmeldung. Keine E-Mail. Beispielbericht sofort verfügbar.</p>
+<details class="live-search"><summary>Optionale Live-Suche</summary>
 
 <div class="field"><label for="trade">Dein Gewerk</label><select id="trade" name="trade" required><option value="">Gewerk auswählen</option><option>Maler und Lackierer</option><option>Bauunternehmer</option><option>Tischler und Schreiner</option><option>Dachdecker</option><option>Zimmerer</option><option>Fliesenleger</option><option>Garten- und Landschaftsbau</option><option>Photovoltaik</option><option>Putzer</option><option>Stuckateur</option><option>Generalunternehmer</option><option>Klempner</option><option>Innenausbau/Trockenbau</option><option>Estrichleger</option><option>Metallbau</option><option>SHK – Sanitär, Heizung, Klima</option><option>Elektriker</option></select></div>
 <div class="field"><label for="place">Stadt oder Postleitzahl</label><input id="place" name="place" autocomplete="postal-code" maxlength="80" placeholder="z. B. Würzburg oder 97070" required></div>
@@ -42,7 +46,7 @@
 <button class="btn full" id="analyse-button" disabled type="submit">Radar starten <span aria-hidden="true">↗</span></button>
 <p class="fine center" id="form-promise">Keine Anmeldung. Keine E-Mail. Beispielbericht sofort verfügbar.</p>
 <div class="status" id="loading" role="status" hidden>Bis zu 12 Betriebe prüfen, verfügbare Bewertungen lesen und Themen mit Belegen auswerten. Das kann etwa eine Minute dauern …</div><p class="error" id="error" role="alert" hidden></p>
-<div class="example-row"><span>10 erfundene Bewertungen · ohne API-Aufruf</span><button class="btn secondary" id="show-example" type="button">Beispielbericht öffnen ↗</button></div></form>
+</details></form>
 </div>
 </main></div></div>
 <section class="report shell" id="report" aria-label="Dein KundenRadar Bericht" hidden></section>

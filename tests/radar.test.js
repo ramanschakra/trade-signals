@@ -12,7 +12,7 @@ test('counts are recomputed and fabricated evidence removed',()=>{
  assert.equal(result.complaints[0].count,1);assert.equal(result.praise.length,0);assert.equal(result.opportunities[0].feature,null);
 });
 test('unsubstantiated output cannot become a report',()=>{assert.throws(()=>normalizeReport({summary:'x',complaints:[],praise:[]},reviews),/NO_SUPPORTED_THEMES/);});
-test('fictional demo has valid evidence for every theme and action',()=>{const result=normalizeReport(example,example.reviews);assert.equal(result.complaints.length,2);assert.equal(result.opportunities.length,3);assert.equal(example.meta.demo,true);});
+test('fictional demo has valid evidence for every theme and action',()=>{const result=normalizeReport(example,example.reviews);assert.equal(result.complaints.length,2);assert.equal(result.opportunities.length,2);assert.equal(example.meta.demo,true);});
 async function call(method,body,headers={}){const res={code:200,headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.code=n;return this;},json(data){this.data=data;return this;}};await handler({method,body,headers},res);return res;}
 test('GET exposes readiness but never keys',async()=>{const r=await call('GET');assert.equal(r.code,200);assert.equal(r.data.localSearchReady,false);assert.equal(JSON.stringify(r.data).includes('API_KEY'),false);});
 test('API rejects missing input and too-small samples before AI calls',async()=>{assert.equal((await call('POST',{})).code,400);assert.equal((await call('POST',{trade:'Maler',place:'Würzburg',reviewText:'Ein einzelner langer Bewertungstext.'})).code,400);});
@@ -58,6 +58,6 @@ test('report prompt uses selected language and keeps German as default',async()=
 });
 test('English fictional report has complete valid evidence',async()=>{
  const {exampleEn}=await import('../radar/example-en.js');
- assert.equal(normalizeReport(exampleEn,exampleEn.reviews).opportunities.length,3);
+ assert.equal(normalizeReport(exampleEn,exampleEn.reviews).opportunities.length,2);
  assert.equal(exampleEn.meta.demo,true);assert.equal(exampleEn.meta.language,'en');
 });

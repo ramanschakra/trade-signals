@@ -2,6 +2,10 @@
 export let language='en';
 try{language=localStorage.getItem('radar-language')==='de'?'de':'en';}catch{}
 const pairs=[
+['Wähle als Betriebsinhaber den nächsten kleinen Verbesserungsschritt. Prüfe zuerst, welche Bewertungen ihn stützen und wo die Stichprobe an ihre Grenzen kommt.','Choose the next small improvement for your trade business. First inspect the reviews behind it and where the sample falls short.'],
+['Prüfe Belege. Wähle eine Maßnahme. Halte fest, was du daraus lernst.','Inspect the evidence. Choose a next step. Record what you learn.'],
+['Erfundenes Übungsszenario','Fictional practice scenario'],['Gemischte Stichprobe','Mixed sample'],['Zu wenige Belege','Too little evidence'],['Ein Betrieb dominiert','One business dominates'],['Gegenteilige Erfahrungen','Contrasting experiences'],['Alte Bewertungen','Old reviews'],['Nur positives Feedback','Positive feedback only'],['Doppelte Texte','Duplicate texts'],['Fehlende Quellenangaben','Missing source metadata'],['Optionale Live-Suche','Optional live search'],
+
 ["KundenRadar · Portfolio-Projekt von Raman Chakraborty","Customer Radar · Portfolio project by Raman Chakraborty"],
  [
   "Trade Signals · KundenRadar",

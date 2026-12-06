@@ -32,7 +32,7 @@
 <div class="field"><label for="customer" data-i18n="lCust">Kunden</label><select id="customer"><option value="privat" data-i18n="oPriv">Privatkunden</option><option value="gewerbe" data-i18n="oBiz">Geschäftskunden</option></select></div>
 <div class="field"><label for="smallBiz" data-i18n="lSmall">Kleinunternehmer?</label><select id="smallBiz"><option value="" data-i18n="oNo">Nein</option><option value="1" data-i18n="oYes">Ja (§ 19 UStG)</option></select></div>
 </div>
-<button class="btn full" id="go" disabled type="submit"><span data-i18n="btnCreate">Vorlage erstellen</span> <span aria-hidden="true">↗</span></button>
+<details id="scope-editor" class="scope-editor"><summary data-i18n="scopeH">Leistungsumfang klarstellen (optional)</summary><p class="fine" data-i18n="scopeHelp">Trenne enthaltene und ausgeschlossene Leistungen. Diese Angaben bleiben im Browser und werden in den Export übernommen.</p><div class="field"><label for="scope-included" data-i18n="scopeIncluded">Enthaltene Leistungen</label><textarea id="scope-included" maxlength="1200" rows="3"></textarea></div><div class="field"><label for="scope-excluded" data-i18n="scopeExcluded">Nicht enthalten / vor Beginn zu klären</label><textarea id="scope-excluded" maxlength="1200" rows="3"></textarea></div></details><p class="mode-note" id="scope-context" hidden data-i18n="scopeContext">Du kommst aus einer Prüfung zur Angebotsklarheit. Passe den Umfang an deinen Auftrag an und prüfe mit dem Kunden, was noch unklar ist.</p><button class="btn full" id="go" disabled type="submit"><span data-i18n="btnCreate">Vorlage erstellen</span> <span aria-hidden="true">↗</span></button>
 <p class="fine center" data-i18n="formNote">Vollständige Vorschau und Downloads ohne Anmeldung.</p>
 <div class="example-row"><span data-i18n="exampleNote">Erfundenes Beispiel · keine KI-Kosten</span><button type="button" class="btn secondary" id="show-example" data-i18n="exampleButton">Beispiel öffnen ↗</button></div><p class="fine" id="live-note" role="status" data-i18n="liveOff">Live-KI ist in dieser Portfolio-Demo deaktiviert.</p><div class="status" id="loading" role="status" hidden data-i18n="loading">Positionen zusammenstellen, Texte formulieren …</div><p class="error" id="err" role="alert" hidden></p>
 </form>
@@ -196,6 +196,8 @@ const S={
     "liveOff": "Live AI is disabled on this portfolio demo."
   }
 };
+Object.assign(S.en,{scopeH:'Clarify the scope (optional)',scopeHelp:'Separate included and excluded work. These fields stay in your browser and are included in the export.',scopeIncluded:'Included services',scopeExcluded:'Not included / to confirm before starting',scopeContext:'You arrived from a quote-clarity investigation. Adapt the scope to the actual job and check what the customer still finds unclear.'});
+Object.assign(S.de,{scopeH:'Leistungsumfang klarstellen (optional)',scopeHelp:'Trenne enthaltene und ausgeschlossene Leistungen. Diese Angaben bleiben im Browser und werden in den Export übernommen.',scopeIncluded:'Enthaltene Leistungen',scopeExcluded:'Nicht enthalten / vor Beginn zu klären',scopeContext:'Du kommst aus einer Prüfung zur Angebotsklarheit. Passe den Umfang an deinen Auftrag an und prüfe mit dem Kunden, was noch unklar ist.'});
 let LANG='en';
 try{ LANG=new URLSearchParams(location.search).get('lang')||localStorage.getItem('vorlage_lang')||'en'; }catch(e){}
 if(!['de','en'].includes(LANG)) LANG='de';
@@ -240,6 +242,8 @@ function docHTML(){
   <table><tr><th>${t.pos}</th><th>${t.svc}</th><th>${t.qty}</th><th>${t.unit}</th><th>${t.ep}</th><th>${t.gp}</th></tr>${rows}</table>
   <p class="sum">${t.net}: ___ €<br>${$('smallBiz').value?'':t.vat+': ___ €<br>'}<b>${t.total}: ___ €</b></p>
   <p><b>${t.notes}</b></p><ul>${(d.notes||[]).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>
+  ${$('scope-included').value.trim()?`<p><b>${esc(S[DATA_LANG].scopeIncluded)}</b><br>${esc($('scope-included').value).replace(/\n/g,'<br>')}</p>`:''}
+  ${$('scope-excluded').value.trim()?`<p><b>${esc(S[DATA_LANG].scopeExcluded)}</b><br>${esc($('scope-excluded').value).replace(/\n/g,'<br>')}</p>`:''}
   <p>${esc(d.outro)}</p><p>${t.regards}<br>${firm}</p>`;
 }
 function render(keepScroll){
@@ -266,6 +270,8 @@ document.getElementById('show-example').addEventListener('click',async()=>{
  $('trade').value='Maler und Lackierer';$('job').value=LANG==='en'?'Interior wall painting':'Innenanstrich';$('smallBiz').value='';$('customer').value='privat';
  DATA=makeExample(LANG);DATA_LANG=LANG;render();track(T,'example');
 });
+if(new URLSearchParams(location.search).get('from')==='quote-clarity'){$('scope-editor').open=true;$('scope-context').hidden=false;}
+for(const id of ['scope-included','scope-excluded'])$(id).addEventListener('input',()=>{if(DATA)render(true);});
 fetch('/api/vorlage').then(r=>r.json()).then(c=>{
  $('go').disabled=!c.liveEnabled;
  $('live-note').hidden=Boolean(c.liveEnabled);

@@ -17,3 +17,17 @@ export const exampleEn={
  ],
  meta:{trade:'Painters and decorators',place:'Example area',reviews:10,businesses:null,source:'Fictional demonstration sample',demo:true,language:'en',provider:'Authored example — no live AI analysis'}
 };
+
+// Fictional source metadata is explicit so concentration and date rules can be inspected.
+exampleEn.complaints[0].topic='response_time';
+exampleEn.complaints[1].topic='quote_clarity';
+exampleEn.complaints[1].counterEvidenceIds=['R6'];
+exampleEn.praise[0].topic='workmanship';
+exampleEn.praise[1].topic='quote_clarity';
+exampleEn.opportunities=exampleEn.opportunities.slice(0,2);
+exampleEn.opportunities[0].topic='response_time';
+exampleEn.opportunities[1].topic='quote_clarity';
+exampleEn.opportunities[1].evidenceIds=['R3','R8'];
+exampleEn.opportunities[1].counterEvidenceIds=['R6'];
+for(const r of exampleEn.reviews){r.businessId=['R4','R5','R6'].includes(r.id)?'B':['R2','R10'].includes(r.id)?'C':'A';r.business='Example business '+r.businessId;r.publishedAt='2026-10-'+String(5+Number(r.id.slice(1))).padStart(2,'0')+'T12:00:00Z';}
+exampleEn.meta.businesses=3;

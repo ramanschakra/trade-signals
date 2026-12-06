@@ -1,3 +1,4 @@
+import {inspectSample,buildDecisionView} from '../lib/sample-quality.js';
 import { clean,parseReviews,normalizeReport,buildPrompt } from '../lib/radar-core.js';
 import {findPlacesSample,placesErrorMessage} from '../lib/places.js';
 import { generateRadar,aiProvider } from '../lib/radar-ai.js';
@@ -34,13 +35,17 @@ export default async function handler(req,res){
    if(!input){
      if(!process.env.GOOGLE_PLACES_API_KEY)return res.status(503).json({error:'Der Google-Places-Schlüssel fehlt auf dem Server. Bitte Server neu starten oder Vercel-Umgebungsvariablen prüfen.'});
      placesSample=await findPlacesSample(trade,place);
-     const seen=new Set();
-     reviews=placesSample.businesses.flatMap(b=>b.reviews.map(r=>({...r,business:b.name,businessUrl:b.url}))).filter(r=>{const text=r.text.trim();if(text.length<15||seen.has(text))return false;seen.add(text);return true;}).map((r,i)=>({...r,id:`R${i+1}`}));
+     reviews=placesSample.businesses.flatMap(b=>b.reviews.map(r=>({...r,businessId:b.id,business:b.name,businessUrl:b.url}))).filter(r=>r.text.trim().length>=15).map((r,i)=>({...r,id:`R${i+1}`}));
      if(reviews.length<5)return res.status(404).json({error:'Für dieses Gewerk und diesen Ort wurden weniger als fünf Textbewertungen gefunden. Probiere einen größeren Ort oder ein anderes Gewerk.'});
    }
-   const raw=await generateRadar(buildPrompt(trade,place,reviews.map(({id,text})=>({id,text})),language));
+   const audit=inspectSample(reviews);reviews=audit.reviews;
+   if(reviews.length<5)return res.status(422).json({error:language==='en'?'Not enough distinct reviews after duplicate removal. No action will be proposed.':'Nach Entfernung von Duplikaten bleiben zu wenige Bewertungen. Es wird keine Maßnahme vorgeschlagen.'});
+   const groupIds=new Map();for(const r of reviews){const key=r.businessId||r.businessUrl||r.business;if(key&&!groupIds.has(key))groupIds.set(key,'B'+(groupIds.size+1));}
+   const raw=await generateRadar(buildPrompt(trade,place,reviews.map(r=>({id:r.id,text:r.text,businessGroup:groupIds.get(r.businessId||r.businessUrl||r.business)||null,publishedAt:r.publishedAt||null})),language));
    const report=normalizeReport(raw,reviews);
-   const fullReport={...report,reviews,meta:{trade,place,language,reviews:reviews.length,businesses:placesSample?.businesses.length??null,googlePlaces:Boolean(placesSample),sort:placesSample?.sort??null,source:placesSample?'Google Maps · Auswahl nach Relevanz':'Vom Nutzer bereitgestellte Stichprobe',generatedAt:new Date().toISOString(),demo:false,provider:aiProvider()}};
+   const fullReport={...report,reviews,meta:{trade,place,language,reviews:reviews.length,businesses:placesSample?.businesses.length??null,googlePlaces:Boolean(placesSample),sort:placesSample?.sort??null,source:placesSample?'Google Maps · Auswahl nach Relevanz':'Vom Nutzer bereitgestellte Stichprobe',generatedAt:new Date().toISOString(),demo:false,sampleAudit:{received:audit.received,duplicates:audit.duplicates},provider:aiProvider()}};
+   const screened=buildDecisionView(fullReport);
+   fullReport.screening={warnings:screened.sample.warnings,actions:screened.opportunities.map(o=>({title:o.title,status:o.status,reasons:o.reasons}))};
    return res.status(200).json(fullReport);
  }catch(error){
    console.error('RADAR_ANALYSIS_FAILED',String(error.message||'').match(/^(AI_HTTP_\d+|INVALID_AI_OUTPUT|NO_SUPPORTED_THEMES|AI_NOT_CONFIGURED)$/)?.[0]||'PROVIDER_ERROR');

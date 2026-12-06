@@ -87,10 +87,24 @@ radar/                  Review UI, bilingual copy, fictional review fixtures
 vorlage/                Quote UI and bilingual fictional quote fixture
 api/                    Opt-in live generation/retrieval and optional event handler
 lib/                    Review parser, evidence validation and provider adapters
-tests/                  Provider-mocked behavior and demo-mode checks
+tests/                  Provider-mocked behavior and decision-rule checks
+evaluation/             Authored semantic-label cases, scorer and human rubric
+docs/                   User-testing protocol
 dev.mjs                 Minimal local server
 ```
 
 ## Development decisions
 
 The original implementation started as an application exercise. This independent edition keeps the useful workflows, replaces company-specific branding and promotions, removes unused lead capture, and makes examples the reliable public entry point. The original workspace is kept separate.
+
+## Review-to-action edition
+
+Customer Radar is now the primary workflow: inspect the sample → examine a proposed finding and its limits → choose one investigation or reversible experiment → download a plan with a baseline and review point. Quote Builder appears inside the selected plan only when complaint evidence concerns quote clarity; its local included/excluded scope fields support that task.
+
+Eight fictional practice scenarios expose sparse data, business concentration, contrasting experiences, old reviews, positive-only feedback, duplicates and missing metadata. Business and source filters recalculate counts and guardrails. They do not rerun AI; filtered views hide the full-sample narrative. “Own business” is a user-selected perspective, not verified ownership.
+
+Screening uses explicit design rules: at least five distinct retained reviews and two supporting references for an action; other-business signals need two identified businesses to reach “small experiment.” Contrasting, old or untraceable supporting evidence prompts investigation. These thresholds are heuristics, not statistical confidence or semantic truth verification. The live server also normalizes duplicates and returns screening flags. Natural-language meaning still requires review.
+
+- [AI evaluation kit](evaluation/README.md): eight authored semantic-label cases, a candidate-output scorer, an opt-in live runner, and a human review rubric. No live model was evaluated for this release.
+- [User-testing protocol](docs/USER_TESTING.md): recruitment profile, tasks, note template and preliminary iteration criteria. No user interviews or acquisition results are claimed.
+- Optional engagement events focus on evidence inspection and action selection. Analytics remains off publicly; aggregate counts without identifiers cannot establish unique-user conversion.

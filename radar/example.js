@@ -18,3 +18,17 @@ export const example={
  ],
  meta:{trade:'Maler und Lackierer',place:'Beispielregion',reviews:10,businesses:null,source:'Erfundene Demonstrationsstichprobe',demo:true,provider:'Redaktionelles Beispiel – keine Live-KI-Analyse'}
 };
+
+// Fictional source metadata is explicit so concentration and date rules can be inspected.
+example.complaints[0].topic='response_time';
+example.complaints[1].topic='quote_clarity';
+example.complaints[1].counterEvidenceIds=['R6'];
+example.praise[0].topic='workmanship';
+example.praise[1].topic='quote_clarity';
+example.opportunities=example.opportunities.slice(0,2);
+example.opportunities[0].topic='response_time';
+example.opportunities[1].topic='quote_clarity';
+example.opportunities[1].evidenceIds=['R3','R8'];
+example.opportunities[1].counterEvidenceIds=['R6'];
+for(const r of example.reviews){r.businessId=['R4','R5','R6'].includes(r.id)?'B':['R2','R10'].includes(r.id)?'C':'A';r.business='Example business '+r.businessId;r.publishedAt='2026-10-'+String(5+Number(r.id.slice(1))).padStart(2,'0')+'T12:00:00Z';}
+example.meta.businesses=3;
