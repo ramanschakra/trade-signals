@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KundenRadar — Verstehe, was deine Kunden wirklich wollen</title>
+<meta name="description" content="Entdecke, was Kunden an Handwerksbetrieben schätzen und was sie vermissen. KI-gestützte Analyse mit nachvollziehbaren Belegen.">
+<meta name="theme-color" content="#152b2a">
+
+
+<link rel="stylesheet" href="/radar/radar.css?v=portfolio-1"><script src="/radar/radar.js?v=portfolio-1" type="module"></script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"></head>
+<body>
+<a class="skip" href="#radar-form">Zur Analyse</a>
+<div class="dark radar-hero"><div class="shell">
+<header class="nav">
+<a class="brand" href="/" aria-label="Trade Signals home"><span>Trade <span>Signals</span></span></a>
+<div class="nav-right"><label class="language-control"><span class="sr-only">Language / Sprache</span><select id="language-selector" aria-label="Language / Sprache"><option value="de">Deutsch</option><option value="en">English</option></select></label></div>
+</header>
+<main class="hero">
+<div class="hero-story">
+<div class="eyebrow hero-kicker"><span class="dot"></span> Trade Signals · KundenRadar</div>
+<h1>Was Kunden wollen.<br><em>Auf deinem Radar.</em></h1>
+<p class="intro">Dein Handwerk sitzt. Aber weißt du, worauf Kunden wirklich achten? Entdecke es in den Bewertungen anderer Betriebe in deiner Region.</p>
+<div class="radar-scene" role="img" aria-label="Schematische Radarillustration: Kundenstimmen werden zu Themen wie Rückmeldung, Absprachen und sauberer Arbeit. Keine lokalen Ergebnisse.">
+<div class="radar-map" aria-hidden="true"><svg viewBox="0 0 560 300" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="currentColor"><path d="M-20 80L130 80 195 145 360 145 430 75 580 75M100 -20V80L30 150V320M250 -20V55L195 110V320M380 -20V110L450 180V320M-20 245H150L210 185H370L490 300M485 -20V40L560 115"/><path d="M20 15h55v35H20zM120 10h80v30h-80zM275 20h65v60h-65zM450 100h60v45h-60zM50 175h55v40H50zM275 215h65v60h-65z"/></g></svg></div>
+<div class="radar-disc" aria-hidden="true"><i class="radar-ring ring-one"></i><i class="radar-ring ring-two"></i><i class="radar-ring ring-three"></i><div class="radar-sweep"></div><span class="radar-center"><svg viewBox="0 0 32 32" fill="none"><path d="M5 14L16 5l11 9v13H5V14Z" stroke="currentColor" stroke-width="1.7"/><path d="M12 27v-9h8v9M12 12h8" stroke="currentColor" stroke-width="1.7"/></svg></span><i class="radar-blip blip-one"></i><i class="radar-blip blip-two"></i><i class="radar-blip blip-three"></i></div>
+<div class="signal-card signal-one" aria-hidden="true"><span class="signal-symbol">↗</span><span><small>Kunden erwarten</small><strong>Klare Absprachen</strong></span></div>
+<div class="signal-card signal-two" aria-hidden="true"><span class="signal-symbol">✓</span><span><small>Kunden schätzen</small><strong>Saubere Arbeit</strong></span></div>
+<div class="signal-card signal-three" aria-hidden="true"><span class="signal-symbol">↩</span><span><small>Kunden wünschen sich</small><strong>Schnelle Rückmeldung</strong></span></div>
+<div class="radar-caption" aria-hidden="true"><span class="dot"></span><span id="radar-caption">Dein Gewerk. Deine Region. Neue Perspektiven.</span></div>
+<span class="radar-example-label">Schematische Darstellung · keine Scan-Ergebnisse</span>
+</div>
+<div class="checks"><span>Bis zu 12 Betriebe</span><span>Bis zu 60 Bewertungen</span><span>Mit nachvollziehbaren Belegen</span></div>
+</div>
+<div class="form-card">
+<div class="form-kicker"><span class="mini-radar" aria-hidden="true"></span> DEIN LOKALER KUNDEN-CHECK</div><h2 class="form-heading">Was zählt in deiner Region?</h2><p class="form-sub">Zwei Angaben. Ein neuer Blick auf deinen Betrieb.</p>
+<form id="radar-form">
+
+<div class="field"><label for="trade">Dein Gewerk</label><select id="trade" name="trade" required><option value="">Gewerk auswählen</option><option>Maler und Lackierer</option><option>Bauunternehmer</option><option>Tischler und Schreiner</option><option>Dachdecker</option><option>Zimmerer</option><option>Fliesenleger</option><option>Garten- und Landschaftsbau</option><option>Photovoltaik</option><option>Putzer</option><option>Stuckateur</option><option>Generalunternehmer</option><option>Klempner</option><option>Innenausbau/Trockenbau</option><option>Estrichleger</option><option>Metallbau</option><option>SHK – Sanitär, Heizung, Klima</option><option>Elektriker</option></select></div>
+<div class="field"><label for="place">Stadt oder Postleitzahl</label><input id="place" name="place" autocomplete="postal-code" maxlength="80" placeholder="z. B. Würzburg oder 97070" required></div>
+<div class="mode-note" id="mode-note" role="status" hidden></div>
+<button class="btn full" id="analyse-button" disabled type="submit">Radar starten <span aria-hidden="true">↗</span></button>
+<p class="fine center" id="form-promise">Keine Anmeldung. Keine E-Mail. Beispielbericht sofort verfügbar.</p>
+<div class="status" id="loading" role="status" hidden>Bis zu 12 Betriebe prüfen, verfügbare Bewertungen lesen und Themen mit Belegen auswerten. Das kann etwa eine Minute dauern …</div><p class="error" id="error" role="alert" hidden></p>
+<div class="example-row"><span>10 erfundene Bewertungen · ohne API-Aufruf</span><button class="btn secondary" id="show-example" type="button">Beispielbericht öffnen ↗</button></div></form>
+</div>
+</main></div></div>
+<section class="report shell" id="report" aria-label="Dein KundenRadar Bericht" hidden></section>
+<footer class="footer"><div class="shell footer-row"><span>KundenRadar · Portfolio-Projekt von Raman Chakraborty</span><div class="footer-links"><button class="text-button" data-dialog="privacy">Datenschutz</button><button class="text-button" data-dialog="methodology">Methodik</button></div></div></footer>
+<dialog id="privacy"><button class="close-dialog" aria-label="Schließen">×</button><h2>Datenschutz</h2>
+<p>Für die Suche senden wir Gewerk und Ort an Google Places. Bewertungstexte werden ohne Autoren- und Firmennamen an unseren KI-Anbieter übermittelt: <span id="ai-provider">wird geladen</span>.</p>
+<p>Es werden keine E-Mail-Adressen erhoben. Der Beispielbericht nutzt ausschließlich erfundene Texte. Live-Suche ist in der öffentlichen Portfolio-Demo deaktiviert.</p>
+<p>Wir legen keine Bewertungsdatenbank an und verwenden keine Marketing-Cookies. Technische Verbindungsdaten können beim Hosting verarbeitet werden.</p>
+<p>Unabhängiges Portfolio-Projekt von Raman Chakraborty. Kontakt und Quellcode: github.com/ramanschakra.</p>
+<p>Für Google Maps gelten die <a href="https://www.google.com/intl/de_US/help/terms_maps/" target="_blank" rel="noopener">Nutzungsbedingungen</a> und die <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Datenschutzerklärung von Google</a>.</p></dialog>
+<dialog id="methodology"><button class="close-dialog" aria-label="Schließen">×</button><h2>So entsteht dein Bericht</h2><p>1. Die Datenquelle und die Größe der Stichprobe werden offengelegt. 2. Die KI schlägt Themen und zugehörige Belege vor. 3. Der Server prüft Beleg-IDs und berechnet Häufigkeiten aus diesen Zuordnungen. 4. Du kannst die Belege im Bericht nachlesen.</p><p>Eine Stimme kann mehreren Themen zugeordnet werden. Eine einzelne Stimme wird ausdrücklich als Einzelbeobachtung gekennzeichnet. Vorschläge sind Orientierung und keine Zusage zu Nachfrage, Umsatz oder Softwarewirkung. Die KI kann Texte falsch einordnen.</p></dialog>
+</body></html>

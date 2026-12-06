@@ -1,0 +1,50 @@
+import { clean,parseReviews,normalizeReport,buildPrompt } from '../lib/radar-core.js';
+import {findPlacesSample,placesErrorMessage} from '../lib/places.js';
+import { generateRadar,aiProvider } from '../lib/radar-ai.js';
+// Process-local backstop only. Configure Vercel Firewall/rate limits for a public campaign.
+const requests=new Map();
+function permit(req){
+ const ip=String(req.headers?.['x-forwarded-for']||'local').split(',')[0];
+ const now=Date.now(),entry=requests.get(ip);
+ if(requests.size>1500)for(const [key,value]of requests)if(value.until<now)requests.delete(key);
+ if(!entry||entry.until<now){requests.set(ip,{count:1,until:now+600000});return true;}
+ return ++entry.count<=6;
+}
+export default async function handler(req,res){
+ res.setHeader('Cache-Control','no-store');
+ if(req.method==='GET'&&process.env.ENABLE_LIVE_AI!=='true')return res.status(200).json({aiReady:false,localSearchReady:false,provider:'Demo only',mode:'demo'});
+ if(req.method==='GET')return res.status(200).json({aiReady:aiProvider()!=='Nicht verbunden',provider:aiProvider(),localSearchReady:Boolean(process.env.GOOGLE_PLACES_API_KEY),mode:process.env.GOOGLE_PLACES_API_KEY?'google-places':'provided-sample'});
+ if(req.method!=='POST'){res.setHeader('Allow','GET, POST');return res.status(405).json({error:'Diese Methode wird nicht unterstützt.'});}
+ if(process.env.ENABLE_LIVE_AI!=='true')return res.status(503).json({error:'Live generation is disabled on this portfolio demo. Use the labelled example instead.'});
+ if(!permit(req))return res.status(429).json({error:'Zu viele Analysen. Bitte in einigen Minuten erneut versuchen.'});
+ const origin=req.headers?.origin,host=req.headers?.host;
+ if(origin&&host){try{if(new URL(origin).host!==host)return res.status(403).json({error:'Anfrage nicht erlaubt.'});}catch{return res.status(403).json({error:'Anfrage nicht erlaubt.'});}}
+ let body=req.body;
+ if(typeof body==='string'){try{body=JSON.parse(body);}catch{return res.status(400).json({error:'Ungültige Anfrage.'});}}
+ if(!body||typeof body!=='object'||Array.isArray(body))return res.status(400).json({error:'Ungültige Anfrage.'});
+ const language=body.language==='en'?'en':'de';
+ const trade=clean(body.trade,80),place=clean(body.place,80),input=clean(body.reviewText,18001);
+ if(!trade||!place)return res.status(400).json({error:'Bitte Gewerk und Ort angeben.'});
+ if(input.length>18000)return res.status(400).json({error:'Die Stichprobe ist zu lang. Bitte maximal 18.000 Zeichen verwenden.'});
+ let reviews=parseReviews(input);
+ if(input&&reviews.length<5)return res.status(400).json({error:'Für eine Analyse bitte mindestens fünf unterschiedliche, anonymisierte Bewertungen einfügen. Alternativ kannst du den Beispielbericht öffnen.'});
+ if(aiProvider()==='Nicht verbunden')return res.status(503).json({error:'Die KI-Verbindung ist noch nicht eingerichtet. Der Beispielbericht ist bereits verfügbar.'});
+ try{
+   let placesSample=null;
+   if(!input){
+     if(!process.env.GOOGLE_PLACES_API_KEY)return res.status(503).json({error:'Der Google-Places-Schlüssel fehlt auf dem Server. Bitte Server neu starten oder Vercel-Umgebungsvariablen prüfen.'});
+     placesSample=await findPlacesSample(trade,place);
+     const seen=new Set();
+     reviews=placesSample.businesses.flatMap(b=>b.reviews.map(r=>({...r,business:b.name,businessUrl:b.url}))).filter(r=>{const text=r.text.trim();if(text.length<15||seen.has(text))return false;seen.add(text);return true;}).map((r,i)=>({...r,id:`R${i+1}`}));
+     if(reviews.length<5)return res.status(404).json({error:'Für dieses Gewerk und diesen Ort wurden weniger als fünf Textbewertungen gefunden. Probiere einen größeren Ort oder ein anderes Gewerk.'});
+   }
+   const raw=await generateRadar(buildPrompt(trade,place,reviews.map(({id,text})=>({id,text})),language));
+   const report=normalizeReport(raw,reviews);
+   const fullReport={...report,reviews,meta:{trade,place,language,reviews:reviews.length,businesses:placesSample?.businesses.length??null,googlePlaces:Boolean(placesSample),sort:placesSample?.sort??null,source:placesSample?'Google Maps · Auswahl nach Relevanz':'Vom Nutzer bereitgestellte Stichprobe',generatedAt:new Date().toISOString(),demo:false,provider:aiProvider()}};
+   return res.status(200).json(fullReport);
+ }catch(error){
+   console.error('RADAR_ANALYSIS_FAILED',String(error.message||'').match(/^(AI_HTTP_\d+|INVALID_AI_OUTPUT|NO_SUPPORTED_THEMES|AI_NOT_CONFIGURED)$/)?.[0]||'PROVIDER_ERROR');
+   const messages={PLACES_ACCESS_DENIED:'Google Places verweigert den Zugriff. Prüfe, ob Places API (New) aktiviert, die Abrechnung eingerichtet und der Schlüssel dafür freigegeben ist.',PLACES_QUOTA_EXCEEDED:'Das Google-Places-Kontingent ist erreicht. Bitte später erneut versuchen.',PLACES_UNREACHABLE:'Google Places konnte nicht erreicht werden. Bitte Internetverbindung prüfen und erneut versuchen.',PLACES_REQUEST_FAILED:'Google Places konnte die Suche nicht ausführen. Bitte Gewerk und Ort prüfen.',AI_HTTP_400:'Die KI konnte die Anfrage nicht verarbeiten. Bitte API-Schlüssel und konfiguriertes Modell prüfen.',AI_HTTP_401:'Der KI-Schlüssel wurde nicht akzeptiert. Bitte einen gültigen OpenAI-Schlüssel auf dem Server hinterlegen.',AI_HTTP_403:'Die KI verweigert den Zugriff. Bitte KI-Schlüssel und API-Freigabe prüfen.',AI_HTTP_429:'Das KI-Kontingent ist gerade ausgeschöpft. Bitte etwas warten und erneut versuchen.'};
+   return res.status(502).json({error:placesErrorMessage(error)||messages[error.code||error.message]||'Die KI konnte gerade keinen belegbaren Bericht erstellen. Bitte erneut versuchen. Deine Eingaben bleiben erhalten.'});
+ }
+}
