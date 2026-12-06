@@ -34,6 +34,8 @@ test('source exclusion changes the decision and does not renumber evidence',()=>
  const after=view('mixed',{excludedIds:['R1','R4']});
  assert.equal(after.opportunities[0].status,'withhold');assert.equal(after.opportunities[0].count,1);
  assert.equal(after.sample.reviews[0].id,'R2');assert.equal(after.filtered,true);
+ const zero=view('mixed',{excludedIds:['R1','R4','R7']}).opportunities[0];
+ assert.equal(zero.count,0);assert.equal(zero.reasons.includes('one_business'),false);
 });
 test('own-business view excludes other businesses before assessing eligibility',()=>{
  const own=view('mixed',{perspective:'own',business:'A'});
