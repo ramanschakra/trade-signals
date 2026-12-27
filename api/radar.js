@@ -1,7 +1,7 @@
 import {analyzeReviews} from '../lib/review-verification.js';
 import {inspectSample,buildDecisionView} from '../lib/sample-quality.js';
 import { clean,parseReviews } from '../lib/radar-core.js';
-import {findPlacesSample,placesErrorMessage} from '../lib/places.js';
+import {findPlacesSample,placesErrorMessage,postalScope} from '../lib/places.js';
 import { generateRadar,aiProvider } from '../lib/radar-ai.js';
 // Process-local backstop only. Configure Vercel Firewall/rate limits for a public campaign.
 const requests=new Map();
@@ -30,20 +30,21 @@ export default async function handler(req,res){
  if(input.length>18000)return res.status(400).json({error:'Die Stichprobe ist zu lang. Bitte maximal 18.000 Zeichen verwenden.'});
  let reviews=parseReviews(input);
  if(input&&reviews.length<5)return res.status(400).json({error:'Für eine Analyse bitte mindestens fünf unterschiedliche, anonymisierte Bewertungen einfügen. Alternativ kannst du den Beispielbericht öffnen.'});
+ if(!input){try{postalScope(place,body);}catch{return res.status(400).json({error:language==='en'?'Enter a five-digit German postcode. Additional postcodes require explicit confirmation (maximum two).':'Bitte eine fünfstellige deutsche PLZ angeben. Zusätzliche PLZ benötigen eine ausdrückliche Bestätigung (höchstens zwei).'});}}
  if(aiProvider()==='Nicht verbunden')return res.status(503).json({error:'Die KI-Verbindung ist noch nicht eingerichtet. Der Beispielbericht ist bereits verfügbar.'});
  try{
    let placesSample=null;
    if(!input){
      if(!process.env.GOOGLE_PLACES_API_KEY)return res.status(503).json({error:'Der Google-Places-Schlüssel fehlt auf dem Server. Bitte Server neu starten oder Vercel-Umgebungsvariablen prüfen.'});
-     placesSample=await findPlacesSample(trade,place);
-     reviews=placesSample.businesses.flatMap(b=>b.reviews.map(r=>({...r,businessId:b.id,business:b.name,businessUrl:b.url}))).filter(r=>r.text.trim().length>=15).map((r,i)=>({...r,id:`R${i+1}`}));
-     if(reviews.length<5)return res.status(404).json({error:'Für dieses Gewerk und diesen Ort wurden weniger als fünf Textbewertungen gefunden. Probiere einen größeren Ort oder ein anderes Gewerk.'});
+     placesSample=await findPlacesSample(trade,place,{additionalPostcodes:body.additionalPostcodes,expansionConfirmed:body.expansionConfirmed});
+     reviews=placesSample.businesses.flatMap(b=>b.reviews.map(r=>({...r,businessId:b.id,business:b.name,businessUrl:b.url,businessPostcode:b.postcode,businessLocality:b.locality,businessAddress:b.address}))).filter(r=>r.text.trim().length>=15).map((r,i)=>({...r,id:`R${i+1}`}));
+
    }
    const audit=inspectSample(reviews);reviews=audit.reviews;
-   if(reviews.length<5)return res.status(422).json({error:language==='en'?'Not enough distinct reviews after duplicate removal. No action will be proposed.':'Nach Entfernung von Duplikaten bleiben zu wenige Bewertungen. Es wird keine Maßnahme vorgeschlagen.'});
+   const insufficient=reviews.length<5;
    const groupIds=new Map();for(const r of reviews){const key=r.businessId||r.businessUrl||r.business;if(key&&!groupIds.has(key))groupIds.set(key,'B'+(groupIds.size+1));}
-   const report=await analyzeReviews({trade,place,reviews:reviews.map(r=>({id:r.id,text:r.text,publishedAt:r.publishedAt||null,businessGroup:groupIds.get(r.businessId||r.businessUrl||r.business)||null})),language,generate:(prompt,options)=>generateRadar(prompt,options)});
-   const fullReport={...report,reviews,meta:{trade,place,language,reviews:reviews.length,businesses:placesSample?.businesses.length??null,googlePlaces:Boolean(placesSample),sort:placesSample?.sort??null,source:placesSample?'Google Maps · Auswahl nach Relevanz':'Vom Nutzer bereitgestellte Stichprobe',generatedAt:new Date().toISOString(),demo:false,sampleAudit:{received:audit.received,duplicates:audit.duplicates},provider:aiProvider()}};
+   const report=insufficient?{summary:'',complaints:[],praise:[],opportunities:[],verification:{state:'insufficient-sample'}}:await analyzeReviews({trade,place:placesSample?placesSample.scope.allowedPostcodes.join(', '):place,reviews:reviews.map(r=>({id:r.id,text:r.text,publishedAt:r.publishedAt||null,businessGroup:groupIds.get(r.businessId||r.businessUrl||r.business)||null})),language,generate:(prompt,options)=>generateRadar(prompt,options)});
+   const fullReport={...report,reviews,meta:{trade,place,language,insufficient,searchScope:placesSample?.scope||{match:'unverified-user-sample',requestedPlace:place},reviews:reviews.length,businesses:placesSample?.businesses.length??null,googlePlaces:Boolean(placesSample),sort:placesSample?.sort??null,source:placesSample?'Google Maps · Auswahl nach Relevanz':'Vom Nutzer bereitgestellte Stichprobe',generatedAt:new Date().toISOString(),demo:false,sampleAudit:{received:audit.received,duplicates:audit.duplicates},provider:aiProvider()}};
    const screened=buildDecisionView(fullReport);
    fullReport.screening={warnings:screened.sample.warnings,actions:screened.opportunities.map(o=>({title:o.title,status:o.status,reasons:o.reasons}))};
    return res.status(200).json(fullReport);

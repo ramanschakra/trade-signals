@@ -2,6 +2,12 @@
 export let language='en';
 try{language=localStorage.getItem('radar-language')==='de'?'de':'en';}catch{}
 const pairs=[
+['Was Bewertungen erwähnen.','What reviews mention.'],
+['Was erwähnen Bewertungen von Betrieben in diesem Gebiet?','What do reviews of businesses in this area mention?'],
+['Deutsche Postleitzahl','German postcode'],['z. B. 97070','e.g. 97070'],
+['Nur Betriebsadressen in dieser PLZ. Keine automatische Erweiterung. Wohnorte der Bewertenden und Einsatzorte sind unbekannt.','Only business addresses in this postcode. No automatic expansion. Reviewer residence and job locations are unknown.'],
+['Ausdrücklich erweiterte Beispielsuche','Explicitly expanded example search'],
+
 ['Wähle als Betriebsinhaber den nächsten kleinen Verbesserungsschritt. Prüfe zuerst, welche Bewertungen ihn stützen und wo die Stichprobe an ihre Grenzen kommt.','Choose the next small improvement for your trade business. First inspect the reviews behind it and where the sample falls short.'],
 ['Prüfe Belege. Wähle eine Maßnahme. Halte fest, was du daraus lernst.','Inspect the evidence. Choose a next step. Record what you learn.'],
 ['Erfundenes Übungsszenario','Fictional practice scenario'],['Gemischte Stichprobe','Mixed sample'],['Zu wenige Belege','Too little evidence'],['Ein Betrieb dominiert','One business dominates'],['Gegenteilige Erfahrungen','Contrasting experiences'],['Alte Bewertungen','Old reviews'],['Nur positives Feedback','Positive feedback only'],['Doppelte Texte','Duplicate texts'],['Fehlende Quellenangaben','Missing source metadata'],['Optionale Live-Suche','Optional live search'],
@@ -704,6 +710,6 @@ export function localize(root=document){
  const key='i18n'+attr.replace('-',''),source=el.dataset[key]??el.getAttribute(attr);el.dataset[key]=source;el.setAttribute(attr,translate(source));
  }
  document.documentElement.lang=language;
- document.title=language==='en'?'KundenRadar — Understand what your customers want':'KundenRadar — Verstehe, was deine Kunden wirklich wollen';
+ document.title=language==='en'?'Customer Radar — Understand business reviews':'KundenRadar — Bewertungen von Betrieben verstehen';
 }
 export function setLanguage(value){language=value==='en'?'en':'de';try{localStorage.setItem('radar-language',language);}catch{}localize();}

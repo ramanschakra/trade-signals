@@ -1,6 +1,6 @@
 import {example} from './example.js';
 import {exampleEn} from './example-en.js';
-export const scenarioIds=['mixed','sparse','concentrated','conflicting','old','positive','duplicates','unknown'];
+export const scenarioIds=['mixed','sparse','concentrated','conflicting','old','positive','duplicates','unknown','expanded'];
 export function scenario(id='mixed',language='en'){
  const report=structuredClone(language==='en'?exampleEn:example);
  report.meta.scenario=id;
@@ -17,6 +17,11 @@ export function scenario(id='mixed',language='en'){
  }
  if(id==='duplicates')report.reviews.push({...report.reviews[0],id:'R11',text:report.reviews[0].text.toUpperCase()+' !!'},{...report.reviews[2],id:'R12'});
  if(id==='unknown')for(const r of report.reviews){delete r.businessId;delete r.business;delete r.publishedAt;}
+ const expanded=id==='expanded';
+ for(const row of report.reviews){row.businessPostcode=expanded?(row.businessId==='A'?'97070':row.businessId==='B'?'97072':'97074'):'97070';}
+ if(expanded){for(const row of report.reviews)if(!['R1','R3'].includes(row.id)){row.businessPostcode=row.businessId==='B'?'97072':'97074';if(row.businessId==='A'){row.businessId='D';row.business='Example business D';}}}
+ const postcodes=expanded?['97070','97072','97074']:['97070'];
+ report.meta.searchScope={match:'business-postal-address',country:'DE',requestedPostcode:'97070',allowedPostcodes:postcodes,expanded,excludedOutside:0,excludedUnverified:0,includedLocations:postcodes.map(postcode=>{const rows=report.reviews.filter(r=>r.businessPostcode===postcode);return {postcode,businesses:new Set(rows.map(r=>r.businessId)).size,reviews:rows.length};})};
  report.meta.reviews=report.reviews.length;
  report.meta.businesses=new Set(report.reviews.map(r=>r.businessId).filter(Boolean)).size||null;
  return report;

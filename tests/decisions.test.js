@@ -68,3 +68,11 @@ test('partial evidence retains original counts so the UI can suppress stale narr
  const s=view('sparse');
  assert.equal(s.complaints[0].originalCount,3);assert.equal(s.complaints[0].count,1);
 });
+
+test('geographical scope is explicit in the shared report/export description',async()=>{
+ const {scopeLines}=await import('../lib/search-scope.js');
+ const expanded=scenario('expanded'),lines=scopeLines(expanded.meta.searchScope).join(' ');
+ assert.match(lines,/Requested postcode: 97070/);assert.match(lines,/Expanded search/);assert.match(lines,/97072/);assert.match(lines,/Reviewer residence and job locations are unknown/);
+ assert.match(scopeLines(null).join(' '),/unverified/);
+ assert.equal(expanded.reviews.filter(r=>r.businessPostcode==='97070').length,2);
+});

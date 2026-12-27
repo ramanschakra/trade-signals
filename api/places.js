@@ -1,9 +1,9 @@
-import {findPlacesSample,placesErrorMessage} from '../lib/places.js';
+import {findPlacesSample,placesErrorMessage,postalScope} from '../lib/places.js';
 import {clean} from '../lib/radar-core.js';
 const quota=new Map();
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
- if(req.method==='GET')return res.status(200).json({configured:Boolean(process.env.GOOGLE_PLACES_API_KEY),maxBusinesses:3,maxReviewsPerBusiness:5,analysisEnabled:false});
+ if(req.method==='GET')return res.status(200).json({configured:Boolean(process.env.GOOGLE_PLACES_API_KEY),maxBusinesses:12,maxReviewsPerBusiness:5,analysisEnabled:false});
  if(req.method!=='POST'){res.setHeader('Allow','GET, POST');return res.status(405).json({error:'POST erforderlich.'});}
  if(process.env.ENABLE_LIVE_AI!=='true')return res.status(503).json({error:'Live generation is disabled on this portfolio demo. Use the labelled example instead.'});
  const host=req.headers?.host,origin=req.headers?.origin;
@@ -17,6 +17,7 @@ export default async function handler(req,res){
  const counter=quota.get(ip)||{count:0,until:now+3600000};
  if(counter.count>=3)return res.status(429).json({error:'Pilotlimit erreicht. Bitte später erneut versuchen.'});
  counter.count++;quota.set(ip,counter);
- try{return res.status(200).json(await findPlacesSample(trade,place));}
+ try{postalScope(place,body);}catch{return res.status(400).json({error:'Bitte eine fünfstellige deutsche PLZ und ausdrücklich bestätigte zusätzliche PLZ angeben.'});}
+ try{return res.status(200).json(await findPlacesSample(trade,place,{additionalPostcodes:body.additionalPostcodes,expansionConfirmed:body.expansionConfirmed}));}
  catch(e){const messages={PLACES_ACCESS_DENIED:'Google verweigert den Zugriff. API-Aktivierung, Abrechnung und Schlüsselbeschränkungen prüfen.',PLACES_QUOTA_EXCEEDED:'Das Google-API-Limit wurde erreicht.',PLACES_UNREACHABLE:'Google Places ist gerade nicht erreichbar.'};return res.status(502).json({error:placesErrorMessage(e)||messages[e.code]||'Die Google-Places-Abfrage ist fehlgeschlagen.'});}
 }
