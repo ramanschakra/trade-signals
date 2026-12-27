@@ -2,6 +2,8 @@
 export let language='en';
 try{language=localStorage.getItem('radar-language')==='de'?'de':'en';}catch{}
 const pairs=[
+['Live-Suche verfügbar. Bewertungen werden bei Google abgerufen und mit KI ausgewertet. Ergebnisse und Quellen bitte prüfen.','Live search is available. Reviews are retrieved from Google and analysed with AI. Review the results and sources before acting.'],
+['Ob die Live-Suche verfügbar ist, wird im Suchformular angezeigt. Live-Ergebnisse verwenden Google Places und den angegebenen KI-Anbieter.','Live search availability is shown in the search form. Live results use Google Places and the AI provider shown here.'],
 ['Was Bewertungen erwähnen.','What reviews mention.'],
 ['Was erwähnen Bewertungen von Betrieben in diesem Gebiet?','What do reviews of businesses in this area mention?'],
 ['Deutsche Postleitzahl','German postcode'],['z. B. 97070','e.g. 97070'],

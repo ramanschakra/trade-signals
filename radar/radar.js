@@ -16,8 +16,9 @@ async function configure(){
  try{const r=await fetch('/api/radar');if(!r.ok)throw new Error();const c=await r.json();
  $('ai-provider').textContent=c.provider;
  liveReady=Boolean(c.localSearchReady&&c.aiReady);$('analyse-button').disabled=!liveReady;
- $('mode-note').hidden=c.localSearchReady&&c.aiReady;
- if(!$('mode-note').hidden)$('mode-note').textContent='Live-Suche ist in dieser Demo deaktiviert. Öffne den Beispielbericht ohne Anmeldung.';
+ $('mode-note').hidden=false;
+ $('mode-note').textContent=liveReady?'Live-Suche verfügbar. Bewertungen werden bei Google abgerufen und mit KI ausgewertet. Ergebnisse und Quellen bitte prüfen.':'Live-Suche ist in dieser Demo deaktiviert. Öffne den Beispielbericht ohne Anmeldung.';
+ if(liveReady)$('analyse-button').closest('details').open=true;
  }catch{$('mode-note').hidden=false;$('mode-note').textContent='Live-Suche ist in dieser Demo deaktiviert. Öffne den Beispielbericht ohne Anmeldung.';$('ai-provider').textContent='Nicht verbunden';}
  localize();
 }

@@ -28,3 +28,14 @@ test('quote endpoint rejects cross-origin requests and invalid bodies before pro
   }
  }finally{if(old===undefined)delete process.env.ENABLE_LIVE_AI;else process.env.ENABLE_LIVE_AI=old;}
 });
+
+test('paid quotes can remain disabled independently of live review analysis',async()=>{
+ const oldLive=process.env.ENABLE_LIVE_AI,oldQuotes=process.env.ENABLE_LIVE_QUOTES;
+ process.env.ENABLE_LIVE_AI='true';process.env.ENABLE_LIVE_QUOTES='false';
+ try{
+ const ready=res();await handler({method:'GET'},ready);assert.equal(ready.data.liveEnabled,false);
+ const blocked=res();await handler({method:'POST',headers:{},body:{trade:'Maler'}},blocked);assert.equal(blocked.code,503);
+ }finally{
+ for(const [key,value]of [['ENABLE_LIVE_AI',oldLive],['ENABLE_LIVE_QUOTES',oldQuotes]])if(value===undefined)delete process.env[key];else process.env[key]=value;
+ }
+});

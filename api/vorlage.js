@@ -7,9 +7,9 @@ import {legalNotes} from '../lib/quote-notes.js';
 const permit=requestLimiter(4);
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
- if(req.method==='GET')return res.status(200).json({liveEnabled:process.env.ENABLE_LIVE_AI==='true'&&aiProvider()!=='Nicht verbunden'});
+ if(req.method==='GET')return res.status(200).json({liveEnabled:process.env.ENABLE_LIVE_AI==='true'&&process.env.ENABLE_LIVE_QUOTES!=='false'&&aiProvider()!=='Nicht verbunden'});
  if(req.method!=='POST')return res.status(405).json({error:'POST only'});
- if(process.env.ENABLE_LIVE_AI!=='true')return res.status(503).json({error:'Live generation is disabled on this portfolio demo. Use the labelled example instead.'});
+ if(process.env.ENABLE_LIVE_AI!=='true'||process.env.ENABLE_LIVE_QUOTES==='false')return res.status(503).json({error:'Live generation is disabled on this portfolio demo. Use the labelled example instead.'});
  if(!sameOrigin(req))return res.status(403).json({error:'Request not allowed.'});
  if(!permit(req))return res.status(429).json({error:'Too many requests. Please try again later.'});
  let b;try{b=parseObjectBody(req.body);}catch{return res.status(400).json({error:'Invalid request.'});}

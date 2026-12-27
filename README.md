@@ -7,7 +7,7 @@ Two bilingual tools for independent trade businesses, built by [Raman Chakrabort
 - **Customer Radar:** turns a bounded review sample into praise, complaints, and practical actions, with clickable evidence IDs.
 - **Quote Builder:** drafts service groups and line items, then exports a Word-compatible `.doc` or opens the browser's print-to-PDF flow.
 
-The public portfolio version uses **clearly labelled fictional examples**, requires no login or email address, and makes no paid provider calls. Live AI and Google Places integrations are included for opt-in self-hosting.
+The tools include **clearly labelled fictional examples** and require no login or email address. Live analysis is separately configurable; check the search form or `/api/radar` for the deployment’s current mode. Enabled live searches call Google Places and the configured AI provider and can incur charges.
 
 ## Try it
 
@@ -55,13 +55,14 @@ Copy `.env.example` to `.env.local` for local use. Keep it out of Git. The serve
 | Variable | Purpose |
 | --- | --- |
 | `ENABLE_LIVE_AI` | Explicit opt-in; defaults to disabled |
+| `ENABLE_LIVE_QUOTES` | Set `false` to keep paid quote generation off while enabling Customer Radar |
 | `OPENAI_API_KEY` | Server-side AI key; preferred provider |
 | `OPENAI_MODEL` | Model available in your account |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Optional alternative provider |
 | `GOOGLE_PLACES_API_KEY` | Needed for automatic local review retrieval |
 | `ANALYTICS_ENABLED` | Optional allowlisted event names in server logs; off by default |
 
-The public demo has no provider credentials and live generation is disabled. Self-hosted live mode can incur provider charges. The review endpoint has an instance-local request backstop; it is not a distributed spending cap. Set provider quotas and hosting controls before enabling a public live deployment.
+Live generation is off by default. Credentials and the live flag must be configured for a production deployment. Self-hosted live mode can incur provider charges. The review endpoint has an instance-local request backstop; it is not a distributed spending cap. Set provider quotas and hosting controls before enabling a public live deployment.
 
 Live Customer Radar requires an AI provider and Places key from the UI; its API also supports a supplied anonymized review sample. Quote Builder requires only an AI provider. Live output depends on the configured provider and model; tests use mocked responses.
 
@@ -138,3 +139,9 @@ Language switching preserves report filters, selected actions and the cleared or
 Expanded live requests require the original sample token returned by the first search. The signed, purpose-bound token expires after 15 minutes, uses the configured Places key for authentication through Node HMAC, and is held by the browser only. It retains the original reviews verbatim; original businesses are not re-queried. Expired, altered, wrong-trade or wrong-postcode tokens require a fresh strict search. No database or report history is introduced. Results still total at most 12 businesses and 60 retrieved reviews, so expansion cannot add businesses when that capacity is full. Added-area discovery may return duplicates or no eligible results. Reports disclose the original retrieval time separately.
 
 A shared 110-second budget cancels Places and model requests for each analysis before the 120-second hosting limit. Quote requests share a 90-second budget across generation and repair. Regression coverage includes actual quote input handlers and the Word formatter, language remounts, original sample retention, token expiry and cancellation. Public live generation stays disabled.
+
+## Enabling live Customer Radar
+
+Configure `OPENAI_API_KEY` (or an existing supported provider key), `OPENAI_MODEL`, and `GOOGLE_PLACES_API_KEY` as server-side production variables. Set `ENABLE_LIVE_AI=true` and `ENABLE_LIVE_QUOTES=false` for review analysis only, then deploy. GET `/api/radar` exposes configuration readiness, not proof of working credentials; verify an actual search after deployment. An enabled search form is expanded and explicitly labelled live. Fictional reports remain separately labelled and are never substituted when live analysis fails.
+
+Each initial search is bounded to 12 business-detail calls, up to 60 returned reviews and at most two model calls. The request limiter is instance-local and is not an account-wide spending cap. Provider quotas and billing controls are separate. A real request must verify key access, Google billing/API activation, model compatibility, source attribution and the semantic result. Enabling configuration does not establish model accuracy or customer usefulness. No successful live verification is claimed until that request completes.
