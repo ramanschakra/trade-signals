@@ -76,3 +76,11 @@ test('geographical scope is explicit in the shared report/export description',as
  assert.match(scopeLines(null).join(' '),/unverified/);
  assert.equal(expanded.reviews.filter(r=>r.businessPostcode==='97070').length,2);
 });
+
+test('returning to the original postcode does not reuse expanded-area findings',async()=>{
+ const {originalPostcodeExample}=await import('../radar/scenarios.js');
+ const original=originalPostcodeExample();assert.equal(original.reviews.length,2);
+ assert.equal(original.meta.searchScope.expanded,false);assert.equal(original.meta.insufficient,true);
+ assert.deepEqual(original.complaints,[]);assert.deepEqual(original.opportunities,[]);
+ assert.ok(original.reviews.every(r=>r.businessPostcode==='97070'));
+});

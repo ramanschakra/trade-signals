@@ -26,3 +26,12 @@ export function scenario(id='mixed',language='en'){
  report.meta.businesses=new Set(report.reviews.map(r=>r.businessId).filter(Boolean)).size||null;
  return report;
 }
+
+// Returning to the original area is a new, insufficient sample, not a filter
+// over the expanded report's findings or opposing references.
+export function originalPostcodeExample(language='en'){
+ const report=scenario('sparse',language);
+ report.summary='';report.complaints=[];report.praise=[];report.opportunities=[];
+ report.meta.insufficient=true;report.verification={state:'insufficient-sample'};
+ return report;
+}

@@ -1,5 +1,5 @@
 import {mountDecision} from './decision-ui.js';
-import {scenario} from './scenarios.js';
+import {scenario,originalPostcodeExample} from './scenarios.js';
 import {language,translate,localize,setLanguage} from './i18n.js';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -34,7 +34,7 @@ async function runSearch({trade,place,additionalPostcodes=[],expansionConfirmed=
 }
 function customerError(message){return /API|Schlüssel|places.googleapis.com|Abrechnung|KI-Verbindung|Kontingent|Freigabe|Google Places/.test(message)?'Die Suche ist gerade nicht verfügbar. Bitte versuche es später erneut.':message;}
 function showError(message){$('error').closest('details').open=true;if(current)$('report').hidden=false;message=customerError(message);$('error').textContent=translate(message);$('error').hidden=false;}
-function render(data){current=data;mountDecision($('report'),data,{lang:language,track,onScopeChange:options=>{if(data.meta.demo){render(scenario('sparse',language));return;}runSearch({trade:data.meta.trade,place:data.meta.searchScope.requestedPostcode,...options});}});$('report').tabIndex=-1;$('report').focus({preventScroll:true});$('report').scrollIntoView({behavior:'smooth',block:'start'});}
+function render(data){current=data;mountDecision($('report'),data,{lang:language,track,onScopeChange:options=>{if(data.meta.demo){render(originalPostcodeExample(language));return;}runSearch({trade:data.meta.trade,place:data.meta.searchScope.requestedPostcode,...options});}});$('report').tabIndex=-1;$('report').focus({preventScroll:true});$('report').scrollIntoView({behavior:'smooth',block:'start'});}
 for(const button of document.querySelectorAll('[data-dialog]'))button.addEventListener('click',()=>$(button.dataset.dialog).showModal());
 for(const dialog of document.querySelectorAll('dialog')){dialog.querySelector('.close-dialog').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});}
 
