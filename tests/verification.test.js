@@ -87,3 +87,17 @@ test('evaluator rejects an unsupported summary even when source/topic assignment
  assert.equal(scoreOutput(out,c).pass,true);assert.equal(scoreOutput(out,c).releaseReady,false);
  out.summary='This doubles revenue across Germany.';assert.equal(scoreOutput(out,c).pass,false);
 });
+
+test('live generation receives source-bound schemas and exact audit row counts',async()=>{
+ const {report,pair}=input();let calls=0;
+ await analyzeReviews({trade:'Painter',place:'Example',reviews:report.reviews,generate:async(prompt,{purpose,schema})=>{
+ calls++;
+ if(purpose==='claims'){assert.deepEqual(schema.properties.claims.items.properties.evidence.items.properties.reviewId.enum,report.reviews.map(r=>r.id));return pair.candidate;}
+ const claims=schema.properties.claims;assert.equal(claims.minItems,pair.candidate.claims.length);assert.equal(claims.maxItems,pair.candidate.claims.length);
+ assert.equal(claims.items.properties.rows.minItems,report.reviews.length);assert.equal(claims.items.properties.rows.maxItems,report.reviews.length);
+ assert.equal(claims.items.properties.rows.items.properties.excerpt.maxLength,120);return pair.audit;
+ }});assert.equal(calls,2);
+});
+test('schema failures identify the validation stage and path without returning review text',async()=>{
+ const {report}=input();await assert.rejects(analyzeReviews({trade:'Painter',place:'Example',reviews:report.reviews,generate:async()=>({schemaVersion:'2',claims:'bad'})}),error=>error.message==='INVALID_AI_OUTPUT'&&error.stage==='claims'&&error.validationPath==='$.claims');
+});
