@@ -12,3 +12,16 @@ export const cases=[
 ];
 // A deliberately flawed candidate to prove that valid IDs can still support the wrong interpretation.
 export const flawedCandidate={summary:'Customers find quotes confusing.',complaints:[{topic:'quote_clarity',theme:'Confusing quotes',what:'The quote was confusing.',evidenceIds:['R1']}],praise:[],opportunities:[{topic:'quote_clarity',title:'Rewrite quotes',action:'Rewrite every quote.',evidenceIds:['R1'],feature:'quotes'}]};
+
+// Additional authored positive labels. Independent human review is still required.
+const positiveLabels={
+ 'clear-quote-friction':{workmanship:['R3','R4'],scheduling:['R5']},
+ 'negation-is-not-criticism':{quote_clarity:['R1'],response_time:['R2'],workmanship:['R3'],scheduling:['R4'],other:['R5']},
+ 'mixed-experiences':{quote_clarity:['R3'],workmanship:['R4','R5']},
+ 'price-does-not-imply-confusion':{quote_clarity:['R1','R2','R3'],scheduling:['R4'],workmanship:['R5']},
+ 'response-not-workmanship':{workmanship:['R1','R3','R5'],quote_clarity:['R4']},
+ 'positive-only':{workmanship:['R1','R4'],quote_clarity:['R2'],response_time:['R3'],other:['R5']},
+ 'german-negation':{quote_clarity:['R1'],response_time:['R2'],workmanship:['R3'],scheduling:['R4'],other:['R5']},
+ 'german-quote-friction':{quote_clarity:['R3'],workmanship:['R4','R5']}
+};
+for(const c of cases)c.gold.praise=positiveLabels[c.id];

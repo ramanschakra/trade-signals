@@ -1,3 +1,4 @@
+import {pairFromReport} from './helpers/review-outputs.js';
 process.env.ENABLE_LIVE_AI='true';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,7 +21,8 @@ test('API rejects malformed JSON, unsupported methods and cross-origin requests'
 test('successful AI response is validated end to end without exposing secrets',async()=>{
  const previousKey=process.env.GEMINI_API_KEY,previousFetch=globalThis.fetch;
  process.env.GEMINI_API_KEY='test-only-not-a-real-secret';
- globalThis.fetch=async()=>({ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify({...example,complaints:[{...example.complaints[0],count:999}]})}]}}]})});
+ const pair=pairFromReport(example);let generations=0;
+ globalThis.fetch=async()=>({ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify(generations++===0?pair.candidate:pair.audit)}]}}]})});
  try{const r=await call('POST',{trade:'Maler',place:'Teststadt',reviewText:example.reviews.map(r=>r.text).join('\n')},{'x-forwarded-for':'test-success'});
  assert.equal(r.code,200);assert.equal(r.data.locked,undefined);assert.equal(typeof r.data.summary,'string');assert.equal(r.data.complaints[0].count,3);assert.equal(r.data.meta.demo,false);assert.equal(r.data.meta.reviews,10);assert.equal(JSON.stringify(r.data).includes('test-only-not-a-real-secret'),false);
  }finally{globalThis.fetch=previousFetch;if(previousKey===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=previousKey;}
@@ -34,14 +36,14 @@ test('AI provider failure becomes a safe actionable error',async()=>{
 test('trade and location automatically retrieve Places reviews then generate an attributed report',async()=>{
  const oldKey=process.env.GEMINI_API_KEY,oldPlaces=process.env.GOOGLE_PLACES_API_KEY,oldFetch=globalThis.fetch;
  process.env.GEMINI_API_KEY='fake-gemini';process.env.GOOGLE_PLACES_API_KEY='fake-places';
- const calls=[];
+ const calls=[];const pair=pairFromReport(example);let generations=0;
  globalThis.fetch=async(url,options)=>{calls.push({url,options});return {ok:true,json:async()=>{
  if(url.includes('searchText'))return {places:[{id:'place-one'},{id:'place-two'}]};
  if(url.includes('places.googleapis.com')){const index=url.includes('place-one')?0:5;return {displayName:{text:'Business attribution'},googleMapsUri:'https://www.google.com/maps?cid=1',reviews:example.reviews.slice(index,index+5).map(r=>({text:{text:r.text},rating:4,authorAttribution:{displayName:'Author attribution',uri:'https://www.google.com/maps/contrib/1'}}))};}
  const payload=JSON.parse(options.body);assert.equal(payload.contents[0].parts[0].text.includes('Author attribution'),false);assert.equal(payload.contents[0].parts[0].text.includes('Business attribution'),false);
- return {candidates:[{content:{parts:[{text:JSON.stringify(example)}]}}]};
+ return {candidates:[{content:{parts:[{text:JSON.stringify(generations++===0?pair.candidate:pair.audit)}]}}]};
  }};};
- try{const ready=await call('GET');assert.equal(ready.data.localSearchReady,true);const r=await call('POST',{trade:'Maler',place:'Würzburg'},{'x-forwarded-for':'automatic-flow'});assert.equal(r.code,200);assert.equal(r.data.locked,undefined);assert.equal(r.data.meta.googlePlaces,true);assert.equal(r.data.meta.businesses,2);assert.equal(r.data.reviews[0].author.name,'Author attribution');assert.equal(r.data.complaints[0].count,3);assert.equal(calls.length,4);}
+ try{const ready=await call('GET');assert.equal(ready.data.localSearchReady,true);const r=await call('POST',{trade:'Maler',place:'Würzburg'},{'x-forwarded-for':'automatic-flow'});assert.equal(r.code,200);assert.equal(r.data.locked,undefined);assert.equal(r.data.meta.googlePlaces,true);assert.equal(r.data.meta.businesses,2);assert.equal(r.data.reviews[0].author.name,'Author attribution');assert.equal(r.data.complaints[0].count,3);assert.equal(calls.length,5);}
  finally{globalThis.fetch=oldFetch;if(oldKey===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=oldKey;if(oldPlaces===undefined)delete process.env.GOOGLE_PLACES_API_KEY;else process.env.GOOGLE_PLACES_API_KEY=oldPlaces;}
 });
 test('automatic search returns specific Google activation error',async()=>{

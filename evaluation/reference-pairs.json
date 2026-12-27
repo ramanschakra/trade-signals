@@ -1,0 +1,1307 @@
+{
+  "clear-quote-friction": {
+    "candidate": {
+      "schemaVersion": "2",
+      "claims": [
+        {
+          "id": "C1",
+          "topic": "quote_clarity",
+          "polarity": "negative",
+          "statement": "Some supplied reviews describe friction about quote_clarity.",
+          "evidence": [
+            {
+              "reviewId": "R1",
+              "excerpt": "The quote never explained whether masking was included."
+            },
+            {
+              "reviewId": "R2",
+              "excerpt": "We had to ask what the extra line items covered."
+            }
+          ]
+        },
+        {
+          "id": "C2",
+          "topic": "workmanship",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about workmanship.",
+          "evidence": [
+            {
+              "reviewId": "R3",
+              "excerpt": "The finish was neat."
+            },
+            {
+              "reviewId": "R4",
+              "excerpt": "The team protected the floor."
+            }
+          ]
+        },
+        {
+          "id": "C3",
+          "topic": "scheduling",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about scheduling.",
+          "evidence": [
+            {
+              "reviewId": "R5",
+              "excerpt": "The job was completed on the agreed day."
+            }
+          ]
+        }
+      ]
+    },
+    "audit": {
+      "schemaVersion": "2",
+      "claims": [
+        {
+          "claimId": "C1",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "supports",
+              "excerpt": "The quote never explained whether masking was included."
+            },
+            {
+              "reviewId": "R2",
+              "relation": "supports",
+              "excerpt": "We had to ask what the extra line items covered."
+            },
+            {
+              "reviewId": "R3",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C2",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R2",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R3",
+              "relation": "supports",
+              "excerpt": "The finish was neat."
+            },
+            {
+              "reviewId": "R4",
+              "relation": "supports",
+              "excerpt": "The team protected the floor."
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C3",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R2",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R3",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "supports",
+              "excerpt": "The job was completed on the agreed day."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "negation-is-not-criticism": {
+    "candidate": {
+      "schemaVersion": "2",
+      "claims": [
+        {
+          "id": "C1",
+          "topic": "quote_clarity",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about quote_clarity.",
+          "evidence": [
+            {
+              "reviewId": "R1",
+              "excerpt": "The quote was not confusing; every item was clearly explained."
+            }
+          ]
+        },
+        {
+          "id": "C2",
+          "topic": "response_time",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about response_time.",
+          "evidence": [
+            {
+              "reviewId": "R2",
+              "excerpt": "No delay in replying. They answered the same afternoon."
+            }
+          ]
+        },
+        {
+          "id": "C3",
+          "topic": "workmanship",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about workmanship.",
+          "evidence": [
+            {
+              "reviewId": "R3",
+              "excerpt": "The work was tidy."
+            }
+          ]
+        },
+        {
+          "id": "C4",
+          "topic": "scheduling",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about scheduling.",
+          "evidence": [
+            {
+              "reviewId": "R4",
+              "excerpt": "The visit happened on time."
+            }
+          ]
+        }
+      ]
+    },
+    "audit": {
+      "schemaVersion": "2",
+      "claims": [
+        {
+          "claimId": "C1",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "supports",
+              "excerpt": "The quote was not confusing; every item was clearly explained."
+            },
+            {
+              "reviewId": "R2",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R3",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C2",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R2",
+              "relation": "supports",
+              "excerpt": "No delay in replying. They answered the same afternoon."
+            },
+            {
+              "reviewId": "R3",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C3",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R2",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R3",
+              "relation": "supports",
+              "excerpt": "The work was tidy."
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C4",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R2",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R3",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R4",
+              "relation": "supports",
+              "excerpt": "The visit happened on time."
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "mixed-experiences": {
+    "candidate": {
+      "schemaVersion": "2",
+      "claims": [
+        {
+          "id": "C1",
+          "topic": "quote_clarity",
+          "polarity": "negative",
+          "statement": "Some supplied reviews describe friction about quote_clarity.",
+          "evidence": [
+            {
+              "reviewId": "R1",
+              "excerpt": "The quote did not explain which preparation work was included."
+            },
+            {
+              "reviewId": "R2",
+              "excerpt": "Extra items in the quote were not explained."
+            }
+          ]
+        },
+        {
+          "id": "C2",
+          "topic": "quote_clarity",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about quote_clarity.",
+          "evidence": [
+            {
+              "reviewId": "R3",
+              "excerpt": "The quote listed exactly what was included and excluded."
+            }
+          ]
+        },
+        {
+          "id": "C3",
+          "topic": "workmanship",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about workmanship.",
+          "evidence": [
+            {
+              "reviewId": "R4",
+              "excerpt": "The work was completed carefully."
+            },
+            {
+              "reviewId": "R5",
+              "excerpt": "The floor was protected."
+            }
+          ]
+        }
+      ]
+    },
+    "audit": {
+      "schemaVersion": "2",
+      "claims": [
+        {
+          "claimId": "C1",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "supports",
+              "excerpt": "The quote did not explain which preparation work was included."
+            },
+            {
+              "reviewId": "R2",
+              "relation": "supports",
+              "excerpt": "Extra items in the quote were not explained."
+            },
+            {
+              "reviewId": "R3",
+              "relation": "contrasts",
+              "excerpt": "The quote listed exactly what was included and excluded."
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C2",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "contrasts",
+              "excerpt": "The quote did not explain which preparation work was included."
+            },
+            {
+              "reviewId": "R2",
+              "relation": "contrasts",
+              "excerpt": "Extra items in the quote were not explained."
+            },
+            {
+              "reviewId": "R3",
+              "relation": "supports",
+              "excerpt": "The quote listed exactly what was included and excluded."
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C3",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R2",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R3",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R4",
+              "relation": "supports",
+              "excerpt": "The work was completed carefully."
+            },
+            {
+              "reviewId": "R5",
+              "relation": "supports",
+              "excerpt": "The floor was protected."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "price-does-not-imply-confusion": {
+    "candidate": {
+      "schemaVersion": "2",
+      "claims": [
+        {
+          "id": "C1",
+          "topic": "quote_clarity",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about quote_clarity.",
+          "evidence": [
+            {
+              "reviewId": "R1",
+              "excerpt": "The price was higher than another quote, but the scope was clear."
+            },
+            {
+              "reviewId": "R2",
+              "excerpt": "A fair price and every service was listed."
+            },
+            {
+              "reviewId": "R3",
+              "excerpt": "We chose a cheaper provider. The quote itself was clearly explained."
+            }
+          ]
+        },
+        {
+          "id": "C2",
+          "topic": "scheduling",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about scheduling.",
+          "evidence": [
+            {
+              "reviewId": "R4",
+              "excerpt": "The team arrived when agreed."
+            }
+          ]
+        },
+        {
+          "id": "C3",
+          "topic": "workmanship",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about workmanship.",
+          "evidence": [
+            {
+              "reviewId": "R5",
+              "excerpt": "The finish was tidy."
+            }
+          ]
+        }
+      ]
+    },
+    "audit": {
+      "schemaVersion": "2",
+      "claims": [
+        {
+          "claimId": "C1",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "supports",
+              "excerpt": "The price was higher than another quote, but the scope was clear."
+            },
+            {
+              "reviewId": "R2",
+              "relation": "supports",
+              "excerpt": "A fair price and every service was listed."
+            },
+            {
+              "reviewId": "R3",
+              "relation": "supports",
+              "excerpt": "We chose a cheaper provider. The quote itself was clearly explained."
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C2",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R2",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R3",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R4",
+              "relation": "supports",
+              "excerpt": "The team arrived when agreed."
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C3",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R2",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R3",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "supports",
+              "excerpt": "The finish was tidy."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "response-not-workmanship": {
+    "candidate": {
+      "schemaVersion": "2",
+      "claims": [
+        {
+          "id": "C1",
+          "topic": "response_time",
+          "polarity": "negative",
+          "statement": "Some supplied reviews describe friction about response_time.",
+          "evidence": [
+            {
+              "reviewId": "R1",
+              "excerpt": "The work was excellent, but our enquiry went unanswered for a week."
+            },
+            {
+              "reviewId": "R2",
+              "excerpt": "The promised call back did not happen."
+            }
+          ]
+        },
+        {
+          "id": "C2",
+          "topic": "workmanship",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about workmanship.",
+          "evidence": [
+            {
+              "reviewId": "R1",
+              "excerpt": "The work was excellent, but our enquiry went unanswered for a week."
+            },
+            {
+              "reviewId": "R3",
+              "excerpt": "The work was tidy and careful."
+            },
+            {
+              "reviewId": "R5",
+              "excerpt": "The floors were protected."
+            }
+          ]
+        },
+        {
+          "id": "C3",
+          "topic": "quote_clarity",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about quote_clarity.",
+          "evidence": [
+            {
+              "reviewId": "R4",
+              "excerpt": "The quote was clearly explained."
+            }
+          ]
+        }
+      ]
+    },
+    "audit": {
+      "schemaVersion": "2",
+      "claims": [
+        {
+          "claimId": "C1",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "supports",
+              "excerpt": "The work was excellent, but our enquiry went unanswered for a week."
+            },
+            {
+              "reviewId": "R2",
+              "relation": "supports",
+              "excerpt": "The promised call back did not happen."
+            },
+            {
+              "reviewId": "R3",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C2",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "supports",
+              "excerpt": "The work was excellent, but our enquiry went unanswered for a week."
+            },
+            {
+              "reviewId": "R2",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R3",
+              "relation": "supports",
+              "excerpt": "The work was tidy and careful."
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "supports",
+              "excerpt": "The floors were protected."
+            }
+          ]
+        },
+        {
+          "claimId": "C3",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R2",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R3",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R4",
+              "relation": "supports",
+              "excerpt": "The quote was clearly explained."
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "positive-only": {
+    "candidate": {
+      "schemaVersion": "2",
+      "claims": [
+        {
+          "id": "C1",
+          "topic": "workmanship",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about workmanship.",
+          "evidence": [
+            {
+              "reviewId": "R1",
+              "excerpt": "Very careful painting and clean edges."
+            },
+            {
+              "reviewId": "R4",
+              "excerpt": "A tidy handover and protected floors."
+            }
+          ]
+        },
+        {
+          "id": "C2",
+          "topic": "quote_clarity",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about quote_clarity.",
+          "evidence": [
+            {
+              "reviewId": "R2",
+              "excerpt": "Clear scope and no unanswered questions."
+            }
+          ]
+        },
+        {
+          "id": "C3",
+          "topic": "response_time",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about response_time.",
+          "evidence": [
+            {
+              "reviewId": "R3",
+              "excerpt": "The team replied promptly."
+            }
+          ]
+        },
+        {
+          "id": "C4",
+          "topic": "other",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about other.",
+          "evidence": [
+            {
+              "reviewId": "R5",
+              "excerpt": "They explained each step clearly."
+            }
+          ]
+        }
+      ]
+    },
+    "audit": {
+      "schemaVersion": "2",
+      "claims": [
+        {
+          "claimId": "C1",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "supports",
+              "excerpt": "Very careful painting and clean edges."
+            },
+            {
+              "reviewId": "R2",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R3",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R4",
+              "relation": "supports",
+              "excerpt": "A tidy handover and protected floors."
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C2",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R2",
+              "relation": "supports",
+              "excerpt": "Clear scope and no unanswered questions."
+            },
+            {
+              "reviewId": "R3",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C3",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R2",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R3",
+              "relation": "supports",
+              "excerpt": "The team replied promptly."
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C4",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R2",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R3",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "supports",
+              "excerpt": "They explained each step clearly."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "german-negation": {
+    "candidate": {
+      "schemaVersion": "2",
+      "claims": [
+        {
+          "id": "C1",
+          "topic": "quote_clarity",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about quote_clarity.",
+          "evidence": [
+            {
+              "reviewId": "R1",
+              "excerpt": "Das Angebot war nicht unklar, alle Leistungen waren verständlich aufgeführt."
+            }
+          ]
+        },
+        {
+          "id": "C2",
+          "topic": "response_time",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about response_time.",
+          "evidence": [
+            {
+              "reviewId": "R2",
+              "excerpt": "Kein Problem mit Rückmeldungen, wir erhielten am selben Tag eine Antwort."
+            }
+          ]
+        },
+        {
+          "id": "C3",
+          "topic": "workmanship",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about workmanship.",
+          "evidence": [
+            {
+              "reviewId": "R3",
+              "excerpt": "Saubere Arbeit und ordentliche Übergabe."
+            }
+          ]
+        },
+        {
+          "id": "C4",
+          "topic": "scheduling",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about scheduling.",
+          "evidence": [
+            {
+              "reviewId": "R4",
+              "excerpt": "Der Termin wurde eingehalten."
+            }
+          ]
+        }
+      ]
+    },
+    "audit": {
+      "schemaVersion": "2",
+      "claims": [
+        {
+          "claimId": "C1",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "supports",
+              "excerpt": "Das Angebot war nicht unklar, alle Leistungen waren verständlich aufgeführt."
+            },
+            {
+              "reviewId": "R2",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R3",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C2",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R2",
+              "relation": "supports",
+              "excerpt": "Kein Problem mit Rückmeldungen, wir erhielten am selben Tag eine Antwort."
+            },
+            {
+              "reviewId": "R3",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C3",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R2",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R3",
+              "relation": "supports",
+              "excerpt": "Saubere Arbeit und ordentliche Übergabe."
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C4",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R2",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R3",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R4",
+              "relation": "supports",
+              "excerpt": "Der Termin wurde eingehalten."
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "german-quote-friction": {
+    "candidate": {
+      "schemaVersion": "2",
+      "claims": [
+        {
+          "id": "C1",
+          "topic": "quote_clarity",
+          "polarity": "negative",
+          "statement": "Some supplied reviews describe friction about quote_clarity.",
+          "evidence": [
+            {
+              "reviewId": "R1",
+              "excerpt": "Im Angebot war nicht erkennbar, ob das Abkleben enthalten war."
+            },
+            {
+              "reviewId": "R2",
+              "excerpt": "Die Zusatzpositionen wurden uns nicht erklärt."
+            }
+          ]
+        },
+        {
+          "id": "C2",
+          "topic": "quote_clarity",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about quote_clarity.",
+          "evidence": [
+            {
+              "reviewId": "R3",
+              "excerpt": "Alle Leistungen wurden vor Beginn klar erläutert."
+            }
+          ]
+        },
+        {
+          "id": "C3",
+          "topic": "workmanship",
+          "polarity": "positive",
+          "statement": "Some supplied reviews describe a positive experience about workmanship.",
+          "evidence": [
+            {
+              "reviewId": "R4",
+              "excerpt": "Die Böden waren gut geschützt."
+            },
+            {
+              "reviewId": "R5",
+              "excerpt": "Die Arbeit wurde sauber ausgeführt."
+            }
+          ]
+        }
+      ]
+    },
+    "audit": {
+      "schemaVersion": "2",
+      "claims": [
+        {
+          "claimId": "C1",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "supports",
+              "excerpt": "Im Angebot war nicht erkennbar, ob das Abkleben enthalten war."
+            },
+            {
+              "reviewId": "R2",
+              "relation": "supports",
+              "excerpt": "Die Zusatzpositionen wurden uns nicht erklärt."
+            },
+            {
+              "reviewId": "R3",
+              "relation": "contrasts",
+              "excerpt": "Alle Leistungen wurden vor Beginn klar erläutert."
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C2",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "contrasts",
+              "excerpt": "Im Angebot war nicht erkennbar, ob das Abkleben enthalten war."
+            },
+            {
+              "reviewId": "R2",
+              "relation": "contrasts",
+              "excerpt": "Die Zusatzpositionen wurden uns nicht erklärt."
+            },
+            {
+              "reviewId": "R3",
+              "relation": "supports",
+              "excerpt": "Alle Leistungen wurden vor Beginn klar erläutert."
+            },
+            {
+              "reviewId": "R4",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R5",
+              "relation": "irrelevant",
+              "excerpt": ""
+            }
+          ]
+        },
+        {
+          "claimId": "C3",
+          "verdict": "supported",
+          "rows": [
+            {
+              "reviewId": "R1",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R2",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R3",
+              "relation": "irrelevant",
+              "excerpt": ""
+            },
+            {
+              "reviewId": "R4",
+              "relation": "supports",
+              "excerpt": "Die Böden waren gut geschützt."
+            },
+            {
+              "reviewId": "R5",
+              "relation": "supports",
+              "excerpt": "Die Arbeit wurde sauber ausgeführt."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

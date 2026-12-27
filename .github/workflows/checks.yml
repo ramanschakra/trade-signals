@@ -11,3 +11,4 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+      - run: node evaluation/run.mjs --input evaluation/reference-pairs.json

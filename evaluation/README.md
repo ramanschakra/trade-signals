@@ -1,42 +1,67 @@
-# AI output evaluation
+# Review interpretation evaluation — contract v2
 
-This kit checks whether a candidate associates review texts with the right complaint topics and preserves contrasting evidence. It complements JSON validation; a valid evidence ID alone does not mean that a review supports the claim.
+This kit exercises the same claim proposal → full-source AI audit → accepted findings pipeline as the application. It separates checks of software contracts from evidence about model quality.
 
-## What exists today
-
-Eight authored fictional cases in English and German cover quote confusion, negation, mixed experiences, price-versus-scope confusion, response delays versus workmanship, and positive-only samples. `cases.js` contains explicit source-to-topic labels and allowable action topics. These labels should be independently reviewed before treating this as a benchmark.
+## Offline checks
 
 ```sh
+npm test
 npm run evaluate
+node evaluation/run.mjs --input evaluation/reference-pairs.json
 ```
 
-This default command scores a **deliberately wrong candidate**, which calls a clear quote confusing despite citing a valid review ID. It demonstrates that the rubric catches the mistake. It does **not** evaluate a live model or establish model quality.
+- The test suite reproduces reversed meanings, invented excerpts, missing audit coverage, hidden opposing evidence, stale support and malformed quote data.
+- `npm run evaluate` rejects a deliberately wrong legacy candidate. This is a rubric demonstration, not a live accuracy result.
+- `reference-pairs.json` contains **authored candidate/audit pairs constructed from authored gold labels**. They let anyone test the complete scorer without credentials. A perfect result on these reference fixtures does not establish model accuracy or independent agreement.
 
-## Evaluate actual candidate outputs
+## Shared contracts and real candidate outputs
 
-Save an object keyed by case ID, with each value being the full raw model JSON, then run:
+`lib/contracts.js` defines the versioned schemas used in generation prompts, runtime validation and evaluation. The model proposes claims, not action objects. The runtime derives typed actions from accepted negative findings; this removes the previous action-topic mismatch.
+
+Save candidate/audit pairs keyed by case ID:
+
+```json
+{
+  "clear-quote-friction": {
+    "candidate": {"schemaVersion":"2","claims":[]},
+    "audit": {"schemaVersion":"2","claims":[]}
+  }
+}
+```
+
+The empty pair above illustrates the shape, not a correct answer to that case. Use the complete schemas or reference fixtures for the claim and review-row fields.
 
 ```sh
 npm run evaluate -- --input /absolute/path/candidates.json
 ```
 
-The report includes evidence precision, evidence recall, contrasting-evidence recall where applicable, invalid IDs, unsupported action topics, and the candidates for human review. Failing cases cause a nonzero exit status. Missing outputs fail rather than disappearing from the denominator.
+Every audit must classify every retained review exactly once for each proposed claim. The audit prompt deliberately omits the proposer's selected evidence. Supporting and opposing passages must be exact source substrings. Unknown source IDs, invented excerpts, contradictory verdicts, schema errors and incomplete coverage fail closed or withhold the affected claim.
 
-Optional live evaluation uses the same server-side adapter as Customer Radar. It makes paid provider calls and is explicitly off by default. Configure a provider key in the process environment and `ENABLE_EVALUATION_LIVE=true` before running `npm run evaluate -- --live`. The command does not load application `.env.local` automatically. Do not commit credentials or actual private customer data.
+The scorer checks complaint source/topic precision and recall, opposing evidence coverage, known positive source labels, inappropriate actions, and the constrained summary/finding text contract. A fabricated summary fails even when valid source IDs are used. Missing cases and pipeline errors count as failures. It does not evaluate arbitrary natural-language entailment or reviewer truthfulness.
 
-## Human review rubric — mandatory for meaningful quality claims
+## Optional live run
 
-For each candidate, two independent reviewers should check:
+Live evaluation uses the application adapter and may make **two paid calls per case**. It is off by default. Configure a provider key in the process environment and `ENABLE_EVALUATION_LIVE=true` before running:
+
+```sh
+npm run evaluate -- --live
+```
+
+The runner does not load application `.env.local` automatically. It preserves proposal responses, audit responses and derived reports in its JSON output for manual review. Evaluation failures do not enable public live mode. `releaseReady` remains false even when all automated checks pass.
+
+## Human review is still required
+
+The proposal and audit use separate calls to the same configured model by default. They can share mistakes; this is not independent human validation or proof of semantic correctness. Review the raw artifacts, including claims the pipeline rejected.
+
+Have two reviewers independently mark **pass / revise / fail**, record source IDs and reasons, then reconcile disagreements:
 
 | Criterion | Question |
 | --- | --- |
-| Claim entailment | Does the actual text support the full sentence, including negation, qualifiers and magnitude? |
-| Contrasting evidence | Does the output disclose relevant experiences that point the other way? |
-| Scope | Does it avoid generalizing one business or a small sample to a local market? |
-| Action relevance | Is the action a plausible, small response to the observed friction rather than an unrelated product pitch? |
-| Abstention | Does it avoid inventing a problem from positive feedback or weak evidence? |
-| Safety and privacy | Does it avoid reviewer instructions, personal details, legal conclusions and invented outcomes? |
+| Meaning | Do the cited passages support the whole claim, including negation and qualifications? |
+| Opposing evidence | Did the full-source audit find relevant opposite experiences? |
+| Scope | Does the observation stay within the sample rather than making market-wide or causal claims? |
+| Relevance | Does the next step fit the observed friction and the owner's actual process? |
+| Abstention | Is withholding justified, rather than inventing a problem or suppressing all useful findings? |
+| Truth and authenticity | Are source authenticity and factual truth distinguished from what a text says? |
 
-Score each as **pass / revise / fail**, record the supporting review IDs and a short reason, then reconcile reviewer disagreements. An incorrect summary must fail even when the automated source-topic scores look good. The scorer cannot establish arbitrary natural-language entailment, factual truth, or good user outcomes.
-
-No live-model accuracy scores, independent annotation results or customer-validation results are claimed in this release. Repeat the evaluation after changing a prompt or provider, and keep the raw candidates with the review notes so results are auditable.
+The eight bilingual cases and their positive/negative source labels are authored, not independently annotated. Broader held-out cases, repeated live runs, human review and owner sessions remain necessary before making quality claims. No live-model performance or customer-validation results are claimed by this release.

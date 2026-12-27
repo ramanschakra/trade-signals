@@ -1,4 +1,6 @@
-import { gemini, clip, bad } from './_lib.js';
+import {generateRadar,aiProvider} from '../lib/radar-ai.js';
+import {generateQuote} from '../lib/quote-generation.js';
+import {requestLimiter,sameOrigin,parseObjectBody} from '../lib/request-guard.js';
 
 // Fixed, rule-based notes (not AI) so nothing legal is invented.
 const NOTES = {
@@ -17,40 +19,23 @@ function legalNotes({ customer, smallBiz, lang }) {
   return n;
 }
 
-export default async function handler(req, res) {
-  if(req.method==='GET')return res.status(200).json({liveEnabled:process.env.ENABLE_LIVE_AI==='true'&&Boolean(process.env.OPENAI_API_KEY||process.env.GEMINI_API_KEY)});
-  if (req.method !== 'POST') return bad(res, 405, 'POST only');
+const permit=requestLimiter(4);
+export default async function handler(req,res){
+ res.setHeader('Cache-Control','no-store');
+ if(req.method==='GET')return res.status(200).json({liveEnabled:process.env.ENABLE_LIVE_AI==='true'&&aiProvider()!=='Nicht verbunden'});
+ if(req.method!=='POST')return res.status(405).json({error:'POST only'});
  if(process.env.ENABLE_LIVE_AI!=='true')return res.status(503).json({error:'Live generation is disabled on this portfolio demo. Use the labelled example instead.'});
-  const b = req.body || {};
-  const trade = clip(b.trade, 60), job = clip(b.job, 120);
-  const customer = b.customer === 'gewerbe' ? 'gewerbe' : 'privat';
-  const smallBiz = !!b.smallBiz;
-  const lang = b.lang === 'en' ? 'en' : 'de';
-  if (!trade) return bad(res, 400, b.lang === 'en' ? 'Please choose your trade.' : 'Bitte gib dein Gewerk an.');
-
-  const prompt = `Erstelle eine professionelle Angebotsvorlage für einen deutschen Handwerksbetrieb.
-Gewerk: ${trade}
-Auftragsart: ${job || 'wähle den häufigsten typischen Auftrag dieses Gewerks'}
-Kunde: ${customer === 'privat' ? 'Privatkunde (Sie-Form)' : 'Geschäftskunde (Sie-Form)'}
-
-Antworte NUR als JSON:
-{
- "jobTitle": "Bezeichnung des Auftrags, max 8 Wörter",
- "intro": "Einleitungstext, 2-3 Sätze, freundlich-professionell, Bezug auf Anfrage/Besichtigung. OHNE Anrede (keine Zeile wie Sehr geehrte...), die steht schon in der Vorlage",
- "groups": [
-   {"name": "Gruppenname, z.B. Vorarbeiten | Hauptleistung | Material | Nebenleistungen",
-    "items": [ {"title": "Positionsname, fachlich korrekt", "desc": "Leistungsbeschreibung wie in einem echten Angebot, 1 Satz, max 25 Wörter", "unit": "Std | m² | lfm | Stk | psch"} ]}
- ],
- "outro": "Schlusssatz, 1-2 Sätze, mit Bitte um Auftragserteilung. OHNE Grußformel",
- "checklist": ["4 Dinge, die man in Angeboten dieses Gewerks oft vergisst, je max 10 Wörter"]
-}
-Ausgabesprache: ${lang === 'en' ? 'ENGLISH – write all text values (jobTitle, intro, group names, titles, desc, outro, checklist) in clear professional English; units stay as given (Std→h, lfm→lm, psch→lump sum allowed)' : 'Deutsch'}.\nRegeln: 3-4 Gruppen, insgesamt 8-14 Positionen, typisch und vollständig für diesen Auftrag (inkl. Baustelleneinrichtung/Anfahrt, Schutzmaßnahmen, Entsorgung, wo passend). KEINE Preise, Mengen oder Eurobeträge. Keine Rechtshinweise (die werden separat ergänzt). Fachsprache wie in echten Leistungsverzeichnissen.`;
-
-  try {
-    const out = await gemini(prompt);
-    res.status(200).json({ ...out, notes: legalNotes({ customer, smallBiz, lang }) });
-  } catch (e) {
-    console.error(e);
-    bad(res, 500, process.env.VERCEL ? 'Die KI ist gerade nicht erreichbar. Bitte gleich nochmal versuchen.' : 'DEV-Fehler: ' + e.message);
-  }
+ if(!sameOrigin(req))return res.status(403).json({error:'Request not allowed.'});
+ if(!permit(req))return res.status(429).json({error:'Too many requests. Please try again later.'});
+ let b;try{b=parseObjectBody(req.body);}catch{return res.status(400).json({error:'Invalid request.'});}
+ const lang=b.lang==='de'?'de':'en';
+ if(typeof b.trade!=='string'||!b.trade.trim()||b.trade.length>60||b.job!==undefined&&(typeof b.job!=='string'||b.job.length>120)||b.smallBiz!==undefined&&typeof b.smallBiz!=='boolean')return res.status(400).json({error:lang==='en'?'Please check the trade and job details.':'Bitte Gewerk und Auftragsangaben prüfen.'});
+ const input={trade:b.trade.trim(),job:b.job?.trim()||'',customer:b.customer==='gewerbe'?'gewerbe':'privat',smallBiz:b.smallBiz===true,lang};
+ try{
+  const out=await generateQuote(input,{generate:generateRadar});
+  return res.status(200).json({...out,notes:legalNotes(input)});
+ }catch(error){
+  console.error('QUOTE_GENERATION_FAILED',/^(AI_HTTP_\d+|INVALID_AI_OUTPUT|AI_NOT_CONFIGURED)$/.test(error.message)?error.message:'PROVIDER_ERROR');
+  return res.status(502).json({error:lang==='en'?'A usable quote could not be prepared. Please try again; your inputs are preserved.':'Es konnte keine verwendbare Vorlage erstellt werden. Bitte erneut versuchen; deine Eingaben bleiben erhalten.'});
+ }
 }

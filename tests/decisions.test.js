@@ -40,7 +40,8 @@ test('source exclusion changes the decision and does not renumber evidence',()=>
 test('own-business view excludes other businesses before assessing eligibility',()=>{
  const own=view('mixed',{perspective:'own',business:'A'});
  assert.ok(own.sample.reviews.every(r=>r.businessId==='A'));assert.equal(own.sample.retained,5);
- assert.ok(own.opportunities.every(o=>o.status==='experiment'));
+ assert.equal(own.opportunities[0].status,'experiment');assert.equal(own.opportunities[1].status,'investigate');
+ assert.ok(own.opportunities[1].reasons.includes('contrast_filtered'));
  assert.ok(own.opportunities.every(o=>o.counterEvidenceIds.length===0));
 });
 test('malformed dates and duplicate source IDs do not fabricate provenance',()=>{
@@ -58,9 +59,9 @@ test('semantic-labelled evaluation catches a valid ID used with reversed meaning
 });
 test('evaluation catches missed contrasting evidence rather than rewarding a one-sided answer',()=>{
  const c=cases.find(c=>c.id==='mixed-experiences');
- const out={complaints:[{topic:'quote_clarity',evidenceIds:['R1','R2']}],opportunities:[]};
+ const out={complaints:[{topic:'quote_clarity',evidenceIds:['R1','R2']}],praise:[],opportunities:[]};
  assert.equal(scoreOutput(out,c).contrastRecall,0);assert.equal(scoreOutput(out,c).pass,false);
- out.complaints[0].counterEvidenceIds=['R3'];assert.equal(scoreOutput(out,c).pass,true);
+ out.complaints[0].counterEvidenceIds=['R3'];assert.equal(scoreOutput(out,c).contrastRecall,1);assert.equal(scoreOutput(out,c).releaseReady,false);
 });
 
 test('partial evidence retains original counts so the UI can suppress stale narrative',()=>{

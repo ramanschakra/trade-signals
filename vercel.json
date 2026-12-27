@@ -1,6 +1,6 @@
 {
   "cleanUrls": false,
-  "functions": { "api/radar.js": { "maxDuration": 120 } },
+  "functions": { "api/radar.js": { "maxDuration": 120 }, "api/vorlage.js": { "maxDuration": 120 } },
   "headers": [
     { "source": "/(.*)", "headers": [
       { "key": "X-Content-Type-Options", "value": "nosniff" },

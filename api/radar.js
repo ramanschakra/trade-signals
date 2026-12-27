@@ -1,5 +1,6 @@
+import {analyzeReviews} from '../lib/review-verification.js';
 import {inspectSample,buildDecisionView} from '../lib/sample-quality.js';
-import { clean,parseReviews,normalizeReport,buildPrompt } from '../lib/radar-core.js';
+import { clean,parseReviews } from '../lib/radar-core.js';
 import {findPlacesSample,placesErrorMessage} from '../lib/places.js';
 import { generateRadar,aiProvider } from '../lib/radar-ai.js';
 // Process-local backstop only. Configure Vercel Firewall/rate limits for a public campaign.
@@ -41,8 +42,7 @@ export default async function handler(req,res){
    const audit=inspectSample(reviews);reviews=audit.reviews;
    if(reviews.length<5)return res.status(422).json({error:language==='en'?'Not enough distinct reviews after duplicate removal. No action will be proposed.':'Nach Entfernung von Duplikaten bleiben zu wenige Bewertungen. Es wird keine Maßnahme vorgeschlagen.'});
    const groupIds=new Map();for(const r of reviews){const key=r.businessId||r.businessUrl||r.business;if(key&&!groupIds.has(key))groupIds.set(key,'B'+(groupIds.size+1));}
-   const raw=await generateRadar(buildPrompt(trade,place,reviews.map(r=>({id:r.id,text:r.text,businessGroup:groupIds.get(r.businessId||r.businessUrl||r.business)||null,publishedAt:r.publishedAt||null})),language));
-   const report=normalizeReport(raw,reviews);
+   const report=await analyzeReviews({trade,place,reviews:reviews.map(r=>({id:r.id,text:r.text,publishedAt:r.publishedAt||null,businessGroup:groupIds.get(r.businessId||r.businessUrl||r.business)||null})),language,generate:(prompt,options)=>generateRadar(prompt,options)});
    const fullReport={...report,reviews,meta:{trade,place,language,reviews:reviews.length,businesses:placesSample?.businesses.length??null,googlePlaces:Boolean(placesSample),sort:placesSample?.sort??null,source:placesSample?'Google Maps · Auswahl nach Relevanz':'Vom Nutzer bereitgestellte Stichprobe',generatedAt:new Date().toISOString(),demo:false,sampleAudit:{received:audit.received,duplicates:audit.duplicates},provider:aiProvider()}};
    const screened=buildDecisionView(fullReport);
    fullReport.screening={warnings:screened.sample.warnings,actions:screened.opportunities.map(o=>({title:o.title,status:o.status,reasons:o.reasons}))};

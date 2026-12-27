@@ -222,13 +222,16 @@ function tradeLabel(){ const t=TRADES.find(x=>x[0]===$('trade').value); return t
 $('f').addEventListener('submit',async e=>{
   e.preventDefault(); $('err').hidden=true; $('go').disabled=true; $('loading').hidden=false; track(T,'submit',$('trade').value);
   try{
-    const r=await fetch('/api/vorlage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({trade:$('trade').value,job:$('job').value,customer:$('customer').value,smallBiz:!!$('smallBiz').value,lang:LANG})});
+    const r=await fetch('/api/vorlage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({trade:$('trade').value,job:$('job').value,customer:$('customer').value,smallBiz:!!$('smallBiz').value,lang:LANG}),signal:AbortSignal.timeout(95000)});
     const d=await r.json(); if(!r.ok) throw new Error(d.error||L().err);
+    if(!validQuote(d))throw new Error(LANG==='en'?'The quote response was incomplete. Please try again.':'Die Vorlage war unvollständig. Bitte erneut versuchen.');
     DATA=d; DATA_LANG=LANG; render(); track(T,'result',LANG);
   }catch(err){ $('err').textContent=err.message||L().err; $('err').hidden=false; track(T,'error'); }
   finally{ $('go').disabled=false; $('loading').hidden=true; }
 });
 
+// A last browser-side shape check prevents a malformed response from replacing a usable preview.
+function validQuote(d){return d&&typeof d.jobTitle==='string'&&typeof d.intro==='string'&&typeof d.outro==='string'&&Array.isArray(d.groups)&&d.groups.length>=1&&d.groups.length<=4&&d.groups.every(g=>g&&typeof g.name==='string'&&Array.isArray(g.items)&&g.items.every(it=>it&&['title','desc','unit'].every(k=>typeof it[k]==='string')))&&Array.isArray(d.notes)&&d.notes.every(n=>typeof n==='string')&&Array.isArray(d.checklist)&&d.checklist.every(n=>typeof n==='string');}
 function docHTML(){
   const d=DATA, t=I[DATA_LANG].d, firm=esc($('firm').value)||t.firm, today=new Date().toLocaleDateString(t.locale);
   let rows='';

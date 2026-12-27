@@ -38,7 +38,7 @@ This is an implementation and product-design exploration. It is not evidence of 
 | Layer | Implementation |
 | --- | --- |
 | Interface | HTML, CSS and browser JavaScript; authored English/German copy |
-| Review analysis | Server-side provider call; JSON validation; evidence-ID filtering and count recomputation |
+| Review analysis | Claim proposal and full-source audit calls; shared schema and exact-excerpt checks; constrained summaries |
 | Review retrieval | Optional Google Places API (New), up to 12 businesses and 5 relevance-selected reviews each |
 | Quote generation | Structured JSON generation; prices/quantities left to the user; fixed general note blocks |
 | Exports | Client-side Word-compatible HTML `.doc`; browser print-to-PDF |
@@ -46,7 +46,7 @@ This is an implementation and product-design exploration. It is not evidence of 
 | Persistence | No database, email collection, newsletter, or stored report history |
 | Public examples | Authored, fictional fixtures; no model or Places request |
 
-Review author/business names are removed from the AI prompt, while source attribution is retained in live reports. Invalid evidence IDs are discarded and theme counts are recomputed by the server. Evidence links show which texts support a claim; they do not prove that the reviewer is correct.
+Review author/business names are removed from the AI prompt, while source attribution is retained in live reports. The live path validates source references and exact excerpts, rejects incomplete audits, and recomputes theme counts from accepted evidence. Evidence links show which texts support a claim; they do not prove that the reviewer is correct.
 
 ## Optional live mode
 
@@ -61,7 +61,7 @@ Copy `.env.example` to `.env.local` for local use. Keep it out of Git. The serve
 | `GOOGLE_PLACES_API_KEY` | Needed for automatic local review retrieval |
 | `ANALYTICS_ENABLED` | Optional allowlisted event names in server logs; off by default |
 
-The public demo has no provider credentials. Self-hosted live mode can incur provider charges. The review endpoint has an instance-local request backstop; it is not a distributed spending cap. Set provider quotas and hosting controls before enabling a public live deployment.
+The public demo has no provider credentials and live generation is disabled. Self-hosted live mode can incur provider charges. The review endpoint has an instance-local request backstop; it is not a distributed spending cap. Set provider quotas and hosting controls before enabling a public live deployment.
 
 Live Customer Radar requires an AI provider and Places key from the UI; its API also supports a supplied anonymized review sample. Quote Builder requires only an AI provider. Live output depends on the configured provider and model; tests use mocked responses.
 
@@ -108,3 +108,15 @@ Screening uses explicit design rules: at least five distinct retained reviews an
 - [AI evaluation kit](evaluation/README.md): eight authored semantic-label cases, a candidate-output scorer, an opt-in live runner, and a human review rubric. No live model was evaluated for this release.
 - [User-testing protocol](docs/USER_TESTING.md): recruitment profile, tasks, note template and preliminary iteration criteria. No user interviews or acquisition results are claimed.
 - Optional engagement events focus on evidence inspection and action selection. Analytics remains off publicly; aggregate counts without identifiers cannot establish unique-user conversion.
+
+## Validation changes (contract v2)
+
+The optional live path now proposes bounded atomic claims with exact review excerpts, then makes a separate full-source audit call. The audit classifies every retained review for every proposed claim; it does not receive the proposer's selected references. Unsupported/uncertain claims and excerpt mismatches are withheld; incomplete audit coverage rejects the response. Accepted findings, summaries and action categories use constrained templates, so unreviewed model summaries and promises are never displayed. Legacy fixture normalization is not used as the live acceptance gate.
+
+This is an AI evidence review, not independent human verification. Both calls use the configured model by default and can share semantic mistakes. Exact excerpts establish traceability, not truth. Broader live benchmarking and human review have not been performed.
+
+Screening now also prevents filtering out known opposing sources from upgrading a decision. A competitor sample dominated by one business prompts investigation. Experiments require at least two supporting reviews within 365 days and fewer than half of supporting reviews older than that; these remain conservative design choices, not statistical guarantees. Unreviewed live-style reports cannot qualify for experiments.
+
+Quote generation validates a shared strict contract (3–4 groups, 8–14 total items, bounded fields and allowed units), rejects extra price/quantity fields and common currency/legal/guarantee assertions, and attempts at most one repair after an invalid structure. The frontend keeps the current preview on malformed responses. Quote requests have input bounds, same-origin checks, an instance-local rate backstop and provider timeouts. Structural validation does not establish that a quote is complete, legally suitable, or factually correct for a specific job.
+
+See the [evaluation guide](evaluation/README.md) for reproducible authored reference checks, two-stage live runs and the human-review rubric. The public deployment remains example-only with live generation disabled.
