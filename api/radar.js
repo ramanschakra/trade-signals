@@ -1,3 +1,4 @@
+import {signSample,readSample} from '../lib/search-snapshot.js';
 import {analyzeReviews} from '../lib/review-verification.js';
 import {inspectSample,buildDecisionView} from '../lib/sample-quality.js';
 import { clean,parseReviews } from '../lib/radar-core.js';
@@ -32,23 +33,27 @@ export default async function handler(req,res){
  if(input&&reviews.length<5)return res.status(400).json({error:'Für eine Analyse bitte mindestens fünf unterschiedliche, anonymisierte Bewertungen einfügen. Alternativ kannst du den Beispielbericht öffnen.'});
  if(!input){try{postalScope(place,body);}catch{return res.status(400).json({error:language==='en'?'Enter a five-digit German postcode. Additional postcodes require explicit confirmation (maximum two).':'Bitte eine fünfstellige deutsche PLZ angeben. Zusätzliche PLZ benötigen eine ausdrückliche Bestätigung (höchstens zwei).'});}}
  if(aiProvider()==='Nicht verbunden')return res.status(503).json({error:'Die KI-Verbindung ist noch nicht eingerichtet. Der Beispielbericht ist bereits verfügbar.'});
+ const budget=AbortSignal.timeout(110000);
  try{
-   let placesSample=null;
+   let placesSample=null,baseline=null,searchSnapshot=null;
    if(!input){
      if(!process.env.GOOGLE_PLACES_API_KEY)return res.status(503).json({error:'Der Google-Places-Schlüssel fehlt auf dem Server. Bitte Server neu starten oder Vercel-Umgebungsvariablen prüfen.'});
-     placesSample=await findPlacesSample(trade,place,{additionalPostcodes:body.additionalPostcodes,expansionConfirmed:body.expansionConfirmed});
+     if(body.additionalPostcodes?.some(p=>p!==place)){try{baseline=readSample(body.searchSnapshot,trade,place);}catch{return res.status(409).json({error:language==='en'?'The original sample is missing or expired. Search the original postcode again before expanding.':'Die ursprüngliche Stichprobe fehlt oder ist abgelaufen. Suche vor einer Erweiterung erneut nach der ursprünglichen PLZ.'});}}
+     placesSample=await findPlacesSample(trade,place,{additionalPostcodes:body.additionalPostcodes,expansionConfirmed:body.expansionConfirmed,baseline,signal:budget});
+     searchSnapshot=baseline?body.searchSnapshot:signSample(trade,placesSample);
      reviews=placesSample.businesses.flatMap(b=>b.reviews.map(r=>({...r,businessId:b.id,business:b.name,businessUrl:b.url,businessPostcode:b.postcode,businessLocality:b.locality,businessAddress:b.address}))).filter(r=>r.text.trim().length>=15).map((r,i)=>({...r,id:`R${i+1}`}));
 
    }
    const audit=inspectSample(reviews);reviews=audit.reviews;
    const insufficient=reviews.length<5;
    const groupIds=new Map();for(const r of reviews){const key=r.businessId||r.businessUrl||r.business;if(key&&!groupIds.has(key))groupIds.set(key,'B'+(groupIds.size+1));}
-   const report=insufficient?{summary:'',complaints:[],praise:[],opportunities:[],verification:{state:'insufficient-sample'}}:await analyzeReviews({trade,place:placesSample?placesSample.scope.allowedPostcodes.join(', '):place,reviews:reviews.map(r=>({id:r.id,text:r.text,publishedAt:r.publishedAt||null,businessGroup:groupIds.get(r.businessId||r.businessUrl||r.business)||null})),language,generate:(prompt,options)=>generateRadar(prompt,options)});
-   const fullReport={...report,reviews,meta:{trade,place,language,insufficient,searchScope:placesSample?.scope||{match:'unverified-user-sample',requestedPlace:place},reviews:reviews.length,businesses:placesSample?.businesses.length??null,googlePlaces:Boolean(placesSample),sort:placesSample?.sort??null,source:placesSample?'Google Maps · Auswahl nach Relevanz':'Vom Nutzer bereitgestellte Stichprobe',generatedAt:new Date().toISOString(),demo:false,sampleAudit:{received:audit.received,duplicates:audit.duplicates},provider:aiProvider()}};
+   const report=insufficient?{summary:'',complaints:[],praise:[],opportunities:[],verification:{state:'insufficient-sample'}}:await analyzeReviews({trade,place:placesSample?placesSample.scope.allowedPostcodes.join(', '):place,reviews:reviews.map(r=>({id:r.id,text:r.text,publishedAt:r.publishedAt||null,businessGroup:groupIds.get(r.businessId||r.businessUrl||r.business)||null})),language,generate:(prompt,options)=>generateRadar(prompt,{...options,signal:budget})});
+   const fullReport={...report,reviews,meta:{trade,place,language,insufficient,searchSnapshot,searchScope:placesSample?.scope||{match:'unverified-user-sample',requestedPlace:place},reviews:reviews.length,businesses:placesSample?.businesses.length??null,googlePlaces:Boolean(placesSample),sort:placesSample?.sort??null,source:placesSample?'Google Maps · Auswahl nach Relevanz':'Vom Nutzer bereitgestellte Stichprobe',generatedAt:new Date().toISOString(),demo:false,sampleAudit:{received:audit.received,duplicates:audit.duplicates},provider:aiProvider()}};
    const screened=buildDecisionView(fullReport);
    fullReport.screening={warnings:screened.sample.warnings,actions:screened.opportunities.map(o=>({title:o.title,status:o.status,reasons:o.reasons}))};
    return res.status(200).json(fullReport);
  }catch(error){
+   if(budget.aborted)return res.status(504).json({error:language==='en'?'The analysis reached its time limit. Your previous report is unchanged. Please try again.':'Die Analyse hat ihr Zeitlimit erreicht. Dein bisheriger Bericht bleibt unverändert. Bitte erneut versuchen.'});
    console.error('RADAR_ANALYSIS_FAILED',String(error.message||'').match(/^(AI_HTTP_\d+|INVALID_AI_OUTPUT|NO_SUPPORTED_THEMES|AI_NOT_CONFIGURED)$/)?.[0]||'PROVIDER_ERROR');
    const messages={PLACES_ACCESS_DENIED:'Google Places verweigert den Zugriff. Prüfe, ob Places API (New) aktiviert, die Abrechnung eingerichtet und der Schlüssel dafür freigegeben ist.',PLACES_QUOTA_EXCEEDED:'Das Google-Places-Kontingent ist erreicht. Bitte später erneut versuchen.',PLACES_UNREACHABLE:'Google Places konnte nicht erreicht werden. Bitte Internetverbindung prüfen und erneut versuchen.',PLACES_REQUEST_FAILED:'Google Places konnte die Suche nicht ausführen. Bitte Gewerk und Ort prüfen.',AI_HTTP_400:'Die KI konnte die Anfrage nicht verarbeiten. Bitte API-Schlüssel und konfiguriertes Modell prüfen.',AI_HTTP_401:'Der KI-Schlüssel wurde nicht akzeptiert. Bitte einen gültigen OpenAI-Schlüssel auf dem Server hinterlegen.',AI_HTTP_403:'Die KI verweigert den Zugriff. Bitte KI-Schlüssel und API-Freigabe prüfen.',AI_HTTP_429:'Das KI-Kontingent ist gerade ausgeschöpft. Bitte etwas warten und erneut versuchen.'};
    return res.status(502).json({error:placesErrorMessage(error)||messages[error.code||error.message]||'Die KI konnte gerade keinen belegbaren Bericht erstellen. Bitte erneut versuchen. Deine Eingaben bleiben erhalten.'});

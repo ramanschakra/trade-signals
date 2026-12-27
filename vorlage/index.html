@@ -201,6 +201,8 @@ Object.assign(S.de,{scopeH:'Leistungsumfang klarstellen (optional)',scopeHelp:'T
 let LANG='en';
 try{ LANG=new URLSearchParams(location.search).get('lang')||localStorage.getItem('vorlage_lang')||'en'; }catch(e){}
 if(!['de','en'].includes(LANG)) LANG='de';
+let quoteNotes=null;
+const quoteNotesReady=import('/lib/quote-notes.js').then(m=>{quoteNotes=m.legalNotes;});
 const $=id=>document.getElementById(id); let DATA=null, DATA_LANG='en', exampleFactory=null;
 const L=()=>I[LANG];
 function setLang(l){
@@ -225,7 +227,7 @@ $('f').addEventListener('submit',async e=>{
     const r=await fetch('/api/vorlage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({trade:$('trade').value,job:$('job').value,customer:$('customer').value,smallBiz:!!$('smallBiz').value,lang:LANG}),signal:AbortSignal.timeout(95000)});
     const d=await r.json(); if(!r.ok) throw new Error(d.error||L().err);
     if(!validQuote(d))throw new Error(LANG==='en'?'The quote response was incomplete. Please try again.':'Die Vorlage war unvollständig. Bitte erneut versuchen.');
-    DATA=d; DATA_LANG=LANG; render(); track(T,'result',LANG);
+    await quoteNotesReady; DATA=d; DATA_LANG=LANG; render(); track(T,'result',LANG);
   }catch(err){ $('err').textContent=err.message||L().err; $('err').hidden=false; track(T,'error'); }
   finally{ $('go').disabled=false; $('loading').hidden=true; }
 });
@@ -233,6 +235,7 @@ $('f').addEventListener('submit',async e=>{
 // A last browser-side shape check prevents a malformed response from replacing a usable preview.
 function validQuote(d){return d&&typeof d.jobTitle==='string'&&typeof d.intro==='string'&&typeof d.outro==='string'&&Array.isArray(d.groups)&&d.groups.length>=1&&d.groups.length<=4&&d.groups.every(g=>g&&typeof g.name==='string'&&Array.isArray(g.items)&&g.items.every(it=>it&&['title','desc','unit'].every(k=>typeof it[k]==='string')))&&Array.isArray(d.notes)&&d.notes.every(n=>typeof n==='string')&&Array.isArray(d.checklist)&&d.checklist.every(n=>typeof n==='string');}
 function docHTML(){
+  const notes=quoteNotes?quoteNotes({customer:$('customer').value,smallBiz:!!$('smallBiz').value,lang:DATA_LANG}):DATA.notes;
   const d=DATA, t=I[DATA_LANG].d, firm=esc($('firm').value)||t.firm, today=new Date().toLocaleDateString(t.locale);
   let rows='';
   (d.groups||[]).forEach((g,gi)=>{ rows+=`<tr class="grp"><td colspan="6">${gi+1}. ${esc(g.name)}</td></tr>`;
@@ -244,7 +247,7 @@ function docHTML(){
   <p>${t.greet}</p><p>${esc(d.intro)}</p>
   <table><tr><th>${t.pos}</th><th>${t.svc}</th><th>${t.qty}</th><th>${t.unit}</th><th>${t.ep}</th><th>${t.gp}</th></tr>${rows}</table>
   <p class="sum">${t.net}: ___ €<br>${$('smallBiz').value?'':t.vat+': ___ €<br>'}<b>${t.total}: ___ €</b></p>
-  <p><b>${t.notes}</b></p><ul>${(d.notes||[]).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>
+  <p><b>${t.notes}</b></p><ul>${(notes||[]).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>
   ${$('scope-included').value.trim()?`<p><b>${esc(S[DATA_LANG].scopeIncluded)}</b><br>${esc($('scope-included').value).replace(/\n/g,'<br>')}</p>`:''}
   ${$('scope-excluded').value.trim()?`<p><b>${esc(S[DATA_LANG].scopeExcluded)}</b><br>${esc($('scope-excluded').value).replace(/\n/g,'<br>')}</p>`:''}
   <p>${esc(d.outro)}</p><p>${t.regards}<br>${firm}</p>`;
@@ -269,12 +272,12 @@ function wordHTML(){ return `<html xmlns:o="urn:schemas-microsoft-com:office:off
 function dlWord(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿',wordHTML()],{type:'application/msword'})); a.download=fileBase()+'.doc'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); track(T,'download_word'); }
 function dlPdf(){ const w=window.open('','_blank'); if(!w){alert(LANG==='en'?'Allow pop-ups to open the print preview.':'Bitte Pop-ups für die Druckvorschau erlauben.');return;} w.document.write(`<html><head><meta charset="utf-8"><title>${fileBase()}</title><style>${DOCSTYLE}</style></head><body>${docHTML()}<script>setTimeout(()=>print(),300)<\/script></body></html>`); w.document.close(); track(T,'download_pdf'); }
 document.getElementById('show-example').addEventListener('click',async()=>{
- const {makeExample}=await import('./example.js');exampleFactory=makeExample;
+ await quoteNotesReady;const {makeExample}=await import('./example.js');exampleFactory=makeExample;
  $('trade').value='Maler und Lackierer';$('job').value=LANG==='en'?'Interior wall painting':'Innenanstrich';$('smallBiz').value='';$('customer').value='privat';
  DATA=makeExample(LANG);DATA_LANG=LANG;render();track(T,'example');
 });
 if(new URLSearchParams(location.search).get('from')==='quote-clarity'){$('scope-editor').open=true;$('scope-context').hidden=false;}
-for(const id of ['scope-included','scope-excluded'])$(id).addEventListener('input',()=>{if(DATA)render(true);});
+for(const id of ['scope-included','scope-excluded','firm','smallBiz','customer'])$(id).addEventListener('input',()=>{if(DATA)render(true);});
 fetch('/api/vorlage').then(r=>r.json()).then(c=>{
  $('go').disabled=!c.liveEnabled;
  $('live-note').hidden=Boolean(c.liveEnabled);

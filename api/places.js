@@ -1,3 +1,4 @@
+import {signSample,readSample} from '../lib/search-snapshot.js';
 import {findPlacesSample,placesErrorMessage,postalScope} from '../lib/places.js';
 import {clean} from '../lib/radar-core.js';
 const quota=new Map();
@@ -18,6 +19,11 @@ export default async function handler(req,res){
  if(counter.count>=3)return res.status(429).json({error:'Pilotlimit erreicht. Bitte später erneut versuchen.'});
  counter.count++;quota.set(ip,counter);
  try{postalScope(place,body);}catch{return res.status(400).json({error:'Bitte eine fünfstellige deutsche PLZ und ausdrücklich bestätigte zusätzliche PLZ angeben.'});}
- try{return res.status(200).json(await findPlacesSample(trade,place,{additionalPostcodes:body.additionalPostcodes,expansionConfirmed:body.expansionConfirmed}));}
+ try{
+ const expanded=body.additionalPostcodes?.some(p=>p!==place);
+ let baseline=null;if(expanded){try{baseline=readSample(body.searchSnapshot,trade,place);}catch{return res.status(409).json({error:'Original sample missing or expired. Search the original postcode again.'});}}
+ const sample=await findPlacesSample(trade,place,{additionalPostcodes:body.additionalPostcodes,expansionConfirmed:body.expansionConfirmed,baseline,signal:AbortSignal.timeout(30000)});
+ return res.status(200).json({...sample,searchSnapshot:baseline?body.searchSnapshot:signSample(trade,sample)});
+ }
  catch(e){const messages={PLACES_ACCESS_DENIED:'Google verweigert den Zugriff. API-Aktivierung, Abrechnung und Schlüsselbeschränkungen prüfen.',PLACES_QUOTA_EXCEEDED:'Das Google-API-Limit wurde erreicht.',PLACES_UNREACHABLE:'Google Places ist gerade nicht erreichbar.'};return res.status(502).json({error:placesErrorMessage(e)||messages[e.code]||'Die Google-Places-Abfrage ist fehlgeschlagen.'});}
 }

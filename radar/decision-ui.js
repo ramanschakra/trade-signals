@@ -2,9 +2,9 @@ import {buildDecisionView,RULES} from '../lib/sample-quality.js';
 import {scopeLines} from '../lib/search-scope.js';
 import {actionPlan} from './action-plans.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function mountDecision(root,report,{lang='en',track=()=>{},onScopeChange=null}={}){
+export function mountDecision(root,report,{lang='en',track=()=>{},onScopeChange=null,state={}}={}){
  const en=lang==='en',t=(a,b)=>en?a:b;
- let perspective='competitors',business='',excluded=new Set(),selected=null,usefulness=null;
+ let perspective=state.perspective||'competitors',business=state.business||'',excluded=new Set(state.excludedIds||[]),selected=state.selected??null,usefulness=state.usefulness??null;
  const scope=report.meta.searchScope,geography=scopeLines(scope,lang);
  const allBusinesses=buildDecisionView(report).sample.businesses;
  const scenarioName={expanded:t('Explicitly expanded example search','Ausdrücklich erweiterte Beispielsuche'),mixed:t('Mixed sample','Gemischte Stichprobe'),sparse:t('Too little evidence','Zu wenige Belege'),concentrated:t('One business dominates','Ein Betrieb dominiert'),conflicting:t('Contrasting experiences','Gegenteilige Erfahrungen'),old:t('Old reviews','Alte Bewertungen'),positive:t('Positive feedback only','Nur positives Feedback'),duplicates:t('Duplicate texts','Doppelte Texte'),unknown:t('Missing source metadata','Fehlende Quellenangaben')};
@@ -32,6 +32,7 @@ export function mountDecision(root,report,{lang='en',track=()=>{},onScopeChange=
  const sourceName=r=>r.business||(t('Business unknown','Betrieb unbekannt'));
  const dateText=value=>{const time=Date.parse(value||'');return Number.isFinite(time)&&time<=Date.now()?new Date(time).toLocaleDateString(en?'en-GB':'de-DE'):t('Date unknown','Datum unbekannt');};
  function draw(){
+  Object.assign(state,{perspective,business,excludedIds:[...excluded],selected,usefulness});
   const reviewed=report.verification?.state==='ai-reviewed';
   const view=buildDecisionView(report,{perspective,business:business||null,excludedIds:[...excluded]}),s=view.sample;
   const duplicateCount=s.duplicates+(report.meta.sampleAudit?.duplicates||0);
@@ -73,7 +74,7 @@ export function mountDecision(root,report,{lang='en',track=()=>{},onScopeChange=
   root.querySelectorAll('[data-exclude]').forEach(input=>input.addEventListener('change',()=>{input.checked?excluded.add(input.dataset.exclude):excluded.delete(input.dataset.exclude);selected=null;draw();root.querySelector('#sources').open=true;track('sample_inspected');}));
   root.querySelectorAll('[data-evidence]').forEach(link=>link.addEventListener('click',()=>{root.querySelector('#sources').open=true;track('evidence_opened');}));
   root.querySelectorAll('[data-action]').forEach(button=>button.addEventListener('click',()=>{selected=Number(button.dataset.action);draw();root.querySelector('#chosen-plan').scrollIntoView({behavior:'smooth',block:'start'});track('action_selected');}));
-  for(const answer of ['yes','no'])root.querySelector('#useful-'+answer).addEventListener('click',()=>{usefulness=answer;root.querySelector('#usefulness-note').textContent=t('Recorded for this session only.','Nur für diese Sitzung erfasst.');track('usefulness_'+answer);});
+  for(const answer of ['yes','no'])root.querySelector('#useful-'+answer).addEventListener('click',()=>{usefulness=answer;state.usefulness=answer;root.querySelector('#usefulness-note').textContent=t('Recorded for this session only.','Nur für diese Sitzung erfasst.');track('usefulness_'+answer);});
   if(selected!==null){
    const o=view.opportunities[selected];if(!o||o.status==='withhold'){selected=null;return;}
    const plan=actionPlan(o.topic,o.status,lang),panel=root.querySelector('#chosen-plan');

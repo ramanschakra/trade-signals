@@ -47,7 +47,7 @@ test('expansion requires explicit confirmation, preserves leading zeros, and acc
  const old=globalThis.fetch,queries=[];
  globalThis.fetch=async(url,options)=>({ok:true,json:async()=>{
  if(url.includes('searchText')){const q=JSON.parse(options.body);queries.push(q.textQuery);return {places:[{id:q.textQuery.includes('97072')?'nearby':'inside'}]};}
- return {addressComponents:address(url.includes('nearby')?'97072':'97070'),reviews:[]};
+ return {addressComponents:address(url.includes('nearby')?'97072':'97070'),reviews:[{text:{text:'A useful review long enough to retain.'}}]};
  }});
- try{const out=await findPlacesSample('Maler','97070',{key:'test',additionalPostcodes:['97072'],expansionConfirmed:true});assert.equal(queries.length,2);assert.equal(out.scope.expanded,true);assert.deepEqual(out.scope.allowedPostcodes,['97070','97072']);assert.equal(out.businesses.length,2);}finally{globalThis.fetch=old;}
+ try{const baseline=await findPlacesSample('Maler','97070',{key:'test'});const out=await findPlacesSample('Maler','97070',{key:'test',additionalPostcodes:['97072'],expansionConfirmed:true,baseline});assert.equal(queries.length,2);assert.equal(out.scope.expanded,true);assert.deepEqual(out.scope.allowedPostcodes,['97070','97072']);assert.equal(out.businesses.length,2);}finally{globalThis.fetch=old;}
 });

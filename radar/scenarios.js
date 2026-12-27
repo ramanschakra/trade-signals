@@ -35,3 +35,8 @@ export function originalPostcodeExample(language='en'){
  report.meta.insufficient=true;report.verification={state:'insufficient-sample'};
  return report;
 }
+
+export function localizeReport(report,language){
+ if(!report.meta.demo)return report; // Source and live generated prose keep their original language.
+ return report.meta.insufficient?originalPostcodeExample(language):scenario(report.meta.scenario||'mixed',language);
+}
